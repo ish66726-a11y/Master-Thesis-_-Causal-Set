@@ -1,0 +1,1833 @@
+% =====================================================================
+\chapter{因果集合の次元}
+\label{ch:dimension}
+% =====================================================================
+第\ref{ch:causet}章で見たとおり、因果集合では、
+順序関係が連続時空の因果構造に、要素数が時空体積に対応する。
+しかし、手にする因果集合は有限であり、そこから作る量は実現ごとにゆらぐ。
+連続時空の物理量に対応する量を、有限の因果集合の上でどう定義するかは、一通りには決まらない。
+本章では、その最も基本的な例として\textbf{時空次元}を取り上げ、
+順序関係と要素数だけから次元を定める方法と、その性質をまとめる。
+
+本章は、本論文の数値実験で用いる理論をすべて集めた章である。
+定義、命題、先行研究の整理を本章に置き、
+実験ごとの細かい設定、結果、解釈は第\ref{ch:expA}章（実験 A）、第\ref{ch:expB}章（実験 B）、第\ref{ch:expC}章（実験 C）で述べる。
+本章の構成は次のとおりである。
+\begin{itemize}
+  \item 第\ref{sec:dim-ordering}節から第\ref{sec:dim-estimators}節：
+        次元推定量を定義する。論理は第\ref{sec:order-number}節の二段階である。
+        (i) Minkowski 時空の因果ダイヤモンドに点を配置した因果集合では、
+        順序不変量と要素数から作る比の期待値が次元 $d$ だけの関数になる。
+        (ii) この関数を逆に用いて、一つの因果集合に対して次元を定める。
+  \item 第\ref{sec:dim-bias}節：有限の点数で生じる推定値の偏りとばらつきを述べる（実験 A で用いる）。
+  \item 第\ref{sec:small-dimred}節と第\ref{sec:small-theory}節：
+        量子重力における次元縮退と、点が数個しかない小さい因果集合での推定を述べる（実験 B で用いる）。
+  \item 第\ref{sec:cyl-theory}節：余剰次元を小さく丸めた円柱時空と、その実効次元を述べる（実験 C で用いる）。
+  \item 第\ref{sec:dim-criteria}節：以上をもとに、次元の定義を比べるための観点を整理する。
+  \item 第\ref{sec:dim-limits}節：次元推定の意味と限界を述べる。
+\end{itemize}
+直感的には、次元が高いほど空間方向の自由度が増え、
+無作為に選んだ二点が unrelated となる可能性が大きくなるので、
+related な要素対の割合から次元の情報を取り出せる。
+
+本章の内容のうち、次元推定量は
+Myrheim~\cite{Myrheim} と Meyer~\cite{Meyer} による。
+記述は Surya のレビュー論文~\cite{Surya}~(\S~4.1) に基づき、両者の結果は \cite{Surya} を通して引用する。
+分母を $n^2$ とする推定は Abajian--Carlip~\cite{AbajianCarlip} の式をもとにしている。
+量子重力の各アプローチでの次元縮退は Carlip のレビュー~\cite{CarlipReview} を通して引用し、
+円柱時空での次元の低下は Meyer~\cite{Meyer}、Dou~\cite{Dou}、Bogaardt~\cite{Bogaardt} に記述がある。
+本論文で独自に行ったのは次の計算であり、いずれも初等的なので新規性は主張しない。
+\begin{itemize}
+  \item 第\ref{sec:dim-2d}節の2次元の計算と、第\ref{sec:dim-general}節の一般次元での積分の評価（Meyer の結果の再計算）。
+  \item 命題~\ref{prop:fixedN-expectation}（点数を固定した場合の期待値）、命題~\ref{prop:fE-monotone}（$f_E$ の単調性）、
+        命題~\ref{prop:phat-range}、命題~\ref{prop:ac-range}（分母を $n^2$ とした推定の値の範囲）。
+  \item 命題~\ref{prop:jensen-bias}（凸性によるバイアスの符号）と命題~\ref{prop:var-r}（ordering fraction の分散）。
+  \item 第\ref{sec:small-theory}節の命題（小さい因果集合での推定）。
+  \item 第\ref{sec:cyl-theory}節の命題と定理（円柱時空の因果ダイヤモンドと実効次元）。
+\end{itemize}
+第\ref{sec:dim-bias}節から第\ref{sec:cyl-theory}節の命題の証明は、付録にまとめる。
+
+なお、本論文では平均点数 $\rho_cV$ を $\mu$、円柱時空での比 $T/L$ を $\lambda$ と書いて区別する。
+
+
+% =====================================================================
+\section{Ordering fraction と Myrheim--Meyer 次元}
+\label{sec:dim-ordering}
+% =====================================================================
+$n$ 個の要素からなる有限因果集合 $C=\{e_1,\ldots,e_n\}$ を考える。
+
+\Definition{relation 数(Surya~\cite{Surya}, \S~4.1)}{
+有限因果集合 $C$ において、$e_i\prec e_j$ かつ $e_i\neq e_j$ を満たす
+要素の組 $(e_i,e_j)$ の総数を $R$ と書き、
+$C$ の\textbf{relation 数}と呼ぶ。
+}
+
+第\ref{ch:causet}章の因果集合の定義は $x\prec x$ を排除していないため、
+relation 数の定義では $e_i\neq e_j$ という条件を課した。
+非巡回性より、異なる二要素について $e_i\prec e_j$ と $e_j\prec e_i$ が同時に成り立つことはない。
+したがって、$R$ は related な要素対の個数、すなわち 2-chain の個数に等しい。
+二要素の組は全部で $\binom{n}{2}=n(n-1)/2$ 個あるので、
+related な組が占める割合を考える。
+
+\Definition{ordering fraction(Surya~\cite{Surya}, \S~4.1, 式~(14))}{
+$n\ge2$ 要素からなる有限因果集合 $C$ の relation 数を $R$ とする。
+このとき
+\[
+  r
+  :=
+  \frac{R}{\binom{n}{2}}
+  =
+  \frac{2R}{n(n-1)}
+\]
+を $C$ の\textbf{ordering fraction}という。
+}
+
+ordering fraction は、座標を割り当てることなく、順序関係 $\prec$ だけから計算できる。
+ただし、$r$ は一つの因果集合から計算される値であり、
+同じ次元の Minkowski 時空から生成した因果集合でも、点配置によって異なる値をとる確率変数である。
+したがって、次元だけで決まるのは $r$ そのものではなく、その期待値、あるいは計数の期待値の比である。
+Surya~\cite{Surya} (\S~4.1) は、$C$ が $d$ 次元 Minkowski 時空に忠実に埋め込まれるとき
+$r$ が次元だけに依存することを Myrheim~\cite{Myrheim} が示した、と紹介している。
+これは、上の意味で、典型的な因果集合の $r$ が次元で決まる値に近いことと読む。
+また Meyer~\cite{Meyer} は、Poisson sprinkling における計数の期待値の比
+$\langle R\rangle/\langle n\rangle^2$ が次元だけで決まることを示した。
+これは要素数が大きい極限で $r$ の半分に当たる~\cite{Surya}。
+以下では、次の三つの量を区別する。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item 個々の因果集合の ordering fraction $r=2R/\bigl(n(n-1)\bigr)$。確率変数である。
+  \item 点数 $N$ を固定した一様独立生成での期待値 $\mathbb{E}[r]$。
+        第\ref{sec:sprinkling}節の末尾で述べた生成であり、$n=N$ である。
+  \item Poisson sprinkling での計数の期待値の比 $\langle R\rangle/\langle n\rangle^2$。
+        $\langle\cdot\rangle$ は同じ因果ダイヤモンドへの sprinkling を繰り返したときのアンサンブル平均であり、
+        $\langle n\rangle=\rho_cV$ である（$V$ は因果ダイヤモンドの体積）。
+\end{enumerate}
+(3) の $\langle R\rangle/\langle n\rangle^2$ と、各因果集合の比の期待値 $\langle R/n^2\rangle$ は一般には異なる量である。
+この区別は、点の少ない因果集合を扱う第\ref{sec:small-theory}節と第\ref{ch:expB}章で重要になる。
+(3) の結果を次の命題に、(2) の結果を第\ref{sec:dim-kchain}節の命題~\ref{prop:fixedN-expectation} に示す。
+
+\Proposition{Myrheim--Meyer relation(Surya~\cite{Surya}, \S~4.1, 式~(17), (18))}{
+\label{prop:mm-relation}
+$d\ge2$ 次元 Minkowski 時空 $\mathbb{M}^d$ の因果ダイヤモンド（体積 $V$）に、
+密度 $\rho_c$ で Poisson sprinkling を行う。
+得られる因果集合の relation 数を $R$ とすると
+$\langle R\rangle=\rho_c^2V^2f_0(d)$ が成り立つ。
+したがって、$\langle n\rangle=\rho_cV$ より
+\[
+  \boxed{
+  \frac{\langle R\rangle}{\langle n\rangle^2}=f_0(d)
+  },
+  \qquad
+  f_0(d)
+  :=
+  \frac{
+    \Gamma(d+1)\,\Gamma\!\left(\frac{d}{2}\right)
+  }{
+    4\,\Gamma\!\left(\frac{3d}{2}\right)
+  }
+\]
+である。
+}
+
+右辺は、sprinkling 密度 $\rho_c$ や因果ダイヤモンドの大きさに依存せず、
+背景時空の次元 $d$ のみに依存する。
+この命題は、第\ref{sec:dim-2d}節で $d=2$ の場合を確かめ、第\ref{sec:dim-general}節で一般の $d$ について導く。
+図~\ref{fig:mm-dimension-curve} のとおり $f_0(d)$ は次元が大きいほど小さい
+（第\ref{sec:dim-estimators}節の命題~\ref{prop:fE-monotone}）。
+$d=1,\dots,5$ での値を表~\ref{tab:f0-values} に示す（ガンマ関数から直接計算した厳密値である）。
+$d=1$ の値の意味は第\ref{sec:dim-estimators}節で述べる。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{images/mm_dimension_curve.pdf}
+  \caption{
+    Myrheim--Meyer relation に現れる
+    $f_0(d)=\langle R\rangle/\langle n\rangle^2$ の次元依存性。
+    $d$ のみに依存し、次元が大きいほど減少する。
+  }
+  \label{fig:mm-dimension-curve}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{$f_0(d)$ の値。}
+  \label{tab:f0-values}
+  \begin{tabular}{c|ccccc}
+    \hline
+    $d$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+    \hline
+    $f_0(d)$ & $1/2$ & $1/4$ & $4/35$ & $1/20$ & $64/3003$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+
+% =====================================================================
+\subsection{2次元 Minkowski 時空における計算}
+\label{sec:dim-2d}
+% =====================================================================
+命題~\ref{prop:mm-relation} の最も単純な場合として、$d=2$ で $f_0(2)=1/4$ を直接計算で確かめる。
+座標を $(t,x)$ とし、$p=(-T/2,\,0)$、$q=(T/2,\,0)$ とすると、
+因果ダイヤモンド $A_2[p,q]$ は式~\eqref{eq:diamond-explicit} より $|x|<T/2-|t|$ を満たす領域である。
+光円錐の境界は体積ゼロなので、以下では不等号に等号を含めても値は変わらない。
+
+光円錐座標 $u:=t+x$、$v:=t-x$ を用いると、
+$A_2[p,q]$ は正方形 $-T/2<u,v<T/2$ になり、体積要素は $d^2x=\tfrac12\,du\,dv$ である。
+よって体積は $V=T^2/2$ であり、点が一様分布に従うことは $(u,v)$ が正方形上で一様に分布することと同じである。
+また2次元では、$t_y-t_x\ge|x_y-x_x|$ が $\Delta u\ge0$ かつ $\Delta v\ge0$ と同値なので、
+$x\prec y$ は $u_x\le u_y$ かつ $v_x\le v_y$ と同値である。
+
+一点 $x_1=(u_1,v_1)\in A_2[p,q]$ を固定すると、
+$x_1\prec x_2\prec q$ を満たす $x_2$ の領域は $A_2[x_1,q]$、
+すなわち長方形 $u_1\le u_2\le T/2$、$v_1\le v_2\le T/2$ であり（図~\ref{fig:mm-d2-diamond}）、
+その体積は
+\[
+  \mathrm{Vol}\bigl(A_2[x_1,q]\bigr)
+  =
+  \frac12\Bigl(\frac T2-u_1\Bigr)\Bigl(\frac T2-v_1\Bigr)
+\]
+である。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.57\textwidth]{images/mm_d2_diamond.pdf}
+  \caption{
+    2次元 Minkowski 時空における因果ダイヤモンド $A_2[p,q]$ と、
+    一般の位置の一点 $x_1$ を固定したときの $A_2[x_1,q]$。
+    $x_1\prec x_2\prec q$ を満たす $x_2$ は $A_2[x_1,q]$ の内部に存在する。
+    $T=2$（$p=(-1,0)$、$q=(1,0)$）の場合を描いている。
+  }
+  \label{fig:mm-d2-diamond}
+\end{figure}
+
+Poisson sprinkling では、互いに異なる二点の順序対についての期待値は、
+密度の2乗と体積積分で与えられる
+（点数を指定すると点が一様独立に分布すること、および
+Poisson 分布で $\langle n(n-1)\rangle=(\rho_cV)^2$ となることによる。第\ref{sec:sprinkling}節）。
+したがって（\cite{Surya}, 式~(16) と同じ形である）
+\[
+  \langle R\rangle
+  =
+  \rho_c^2
+  \int_{A_2[p,q]}d^2x_1
+  \int_{A_2[x_1,q]}d^2x_2
+  =
+  \rho_c^2\cdot\frac12\cdot\frac12
+  \int_{-T/2}^{T/2}\!\Bigl(\frac T2-u_1\Bigr)du_1
+  \int_{-T/2}^{T/2}\!\Bigl(\frac T2-v_1\Bigr)dv_1
+  =
+  \frac{\rho_c^2T^4}{16}
+\]
+となる。
+一方 $\langle n\rangle^2=\rho_c^2V^2=\rho_c^2T^4/4$ であるから
+\[
+  \boxed{
+  \frac{\langle R\rangle}{\langle n\rangle^2}=\frac14
+  }
+\]
+であり、表~\ref{tab:f0-values} の $f_0(2)=1/4$ が得られた。
+
+点数を固定した場合には、この結果は次のように読める。
+$A_2[p,q]$ に一様独立に取った二点 $x_1,x_2$ について、
+$u$ と $v$ は独立な一様分布に従うので
+\[
+  P(x_1\prec x_2)
+  =
+  P(u_1\le u_2)\,P(v_1\le v_2)
+  =
+  \frac12\cdot\frac12
+  =
+  \frac14
+\]
+である。
+二点のどちらが先かは二通りあるので、二点が related になる確率は $1/2=2f_0(2)$ となる。
+
+
+% =====================================================================
+\subsection{一般 $d$ 次元への拡張}
+\label{sec:dim-general}
+% =====================================================================
+前節の計算を一般の $d\ge2$ 次元 Minkowski 時空 $\mathbb{M}^d$ に拡張し、命題~\ref{prop:mm-relation} を導く。
+$p=(-T/2,\,\mathbf{0})$、$q=(T/2,\,\mathbf{0})$ とし、$A_d:=A_d[p,q]$ と書く。
+一点 $x\in A_d$ から $q$ までの固有時間を
+\[
+  T_x:=\sqrt{(t_q-t_x)^2-|\mathbf{x}_q-\mathbf{x}_x|^2}
+\]
+とする。
+$q-x$ は未来向き時間的なので、平行移動と Lorentz 変換を合わせて $x,q$ を $(-T_x/2,\mathbf 0)$、$(T_x/2,\mathbf 0)$ に写せる。
+これらは体積と $\chron$ を保つので、$A_d[x,q]$ の体積は高さ $T_x$ の標準的な因果ダイヤモンドの体積に等しい。
+
+前節と同じ理由で $\langle R\rangle=\rho_c^2\int_{A_d}d^dx\,\mathrm{Vol}\bigl(J^+(x)\cap A_d\bigr)$ である。
+$x\in I^+(p)$ ならば $J^+(x)\subset I^+(p)$ なので、$J^+(x)\cap A_d$ は境界を除いて $A_d[x,q]$ に等しい。
+よって
+\begin{equation}
+  \langle R\rangle
+  =
+  \rho_c^2\int_{A_d}\mathrm{Vol}\bigl(A_d[x,q]\bigr)\,d^dx
+  \label{eq:R-integral}
+\end{equation}
+である（\cite{Surya}, 式~(16)）。
+Meyer はこの積分を評価して命題~\ref{prop:mm-relation} を得た~\cite{Surya}。
+以下では、双曲座標を用いて体積と積分を直接計算する。
+
+\Proposition{因果ダイヤモンドの体積と relation 数の期待値}{
+\label{prop:mm-derivation}
+$d\ge2$ とし、$V_{d-2}$ を単位 $(d-2)$ 次元球面の体積（$V_0=2$）とする。このとき
+\[
+  V=\mathrm{Vol}(A_d)=\zeta_dT^d,
+  \qquad
+  \zeta_d:=\frac{V_{d-2}}{2^{d-1}d(d-1)}
+\]
+であり（\cite{Surya}, 式~(15)）、
+式~\eqref{eq:R-integral} は $\langle R\rangle=\rho_c^2V^2f_0(d)$ を与える。
+}
+
+\Proof{
+$x\in A_d$ に対して $\tau:=t_q-t_x$、$\varrho:=|\mathbf{x}_x|$ とおく（$\mathbf{x}_q=\mathbf 0$）。
+$x\in I^-(q)$ は $\tau>\varrho$ と、$x\in I^+(p)$ は $(T-\tau)>\varrho$ と同値である。
+$\tau>\varrho\ge0$ の領域で双曲座標
+\[
+  \tau=s\cosh\eta,\qquad \varrho=s\sinh\eta\qquad(s>0,\ \eta\ge0)
+\]
+を導入すると、$s=T_x$ であり、$d\tau\,d\varrho=s\,ds\,d\eta$ である。
+空間方向に極座標をとると $d^dx=\varrho^{d-2}\,d\tau\,d\varrho\,d\Omega_{d-2}$ なので
+（$d=2$ では $\mathbf x$ の符号の二通りが $V_0=2$ に当たる）、
+\[
+  d^dx=s^{d-1}\sinh^{d-2}\eta\,ds\,d\eta\,d\Omega_{d-2}
+\]
+となる。
+条件 $\tau+\varrho<T$ は $se^{\eta}<T$ と書けるので、$A_d$ は $\{0<s<Te^{-\eta},\ \eta\ge0\}$ に対応する。
+
+$m>d-2$ に対して
+\[
+  J_d(m):=\int_0^\infty\sinh^{d-2}\eta\;e^{-m\eta}\,d\eta
+\]
+とおく。$\sinh\eta=\tfrac12e^{\eta}(1-e^{-2\eta})$ を代入し、$w=e^{-2\eta}$ と置換すると
+\[
+\begin{aligned}
+  J_d(m)
+  &=2^{2-d}\int_0^\infty e^{-(m-d+2)\eta}(1-e^{-2\eta})^{d-2}\,d\eta\\
+  &=2^{1-d}\int_0^1 w^{\frac{m-d+2}{2}-1}(1-w)^{d-2}\,dw
+  =2^{1-d}B\Bigl(\frac{m-d+2}{2},\,d-1\Bigr)
+\end{aligned}
+\]
+である。ここで $B$ はベータ関数である。
+
+\textbf{体積.}\quad
+$s$ について積分してから $\eta$ について積分すると
+\[
+\begin{aligned}
+  V
+  &=V_{d-2}\int_0^\infty d\eta\,\sinh^{d-2}\eta\int_0^{Te^{-\eta}}s^{d-1}\,ds\\
+  &=\frac{V_{d-2}T^d}{d}\,J_d(d)
+  =\frac{V_{d-2}T^d}{d}\cdot\frac{2^{1-d}}{d-1}
+  =\zeta_dT^d.
+\end{aligned}
+\]
+ここで $B(1,d-1)=1/(d-1)$ を用いた。
+
+\textbf{relation 数.}\quad
+上の結果を $A_d[x,q]$ に用いると $\mathrm{Vol}(A_d[x,q])=\zeta_dT_x^d=\zeta_ds^d$ である。
+よって式~\eqref{eq:R-integral} から
+\[
+\begin{aligned}
+  \langle R\rangle
+  &=\rho_c^2\zeta_dV_{d-2}\int_0^\infty d\eta\,\sinh^{d-2}\eta\int_0^{Te^{-\eta}}s^{2d-1}\,ds\\
+  &=\rho_c^2\zeta_dV_{d-2}\,\frac{T^{2d}}{2d}\,J_d(2d)
+\end{aligned}
+\]
+であり、
+\[
+  J_d(2d)=2^{1-d}B\Bigl(\frac d2+1,\,d-1\Bigr)
+  =2^{1-d}\,\frac{\Gamma\bigl(\frac d2+1\bigr)\Gamma(d-1)}{\Gamma\bigl(\frac{3d}{2}\bigr)}
+\]
+である。$V^2=\zeta_d^2T^{2d}$ で割り、$\zeta_d$ の定義を代入すると
+\[
+\begin{aligned}
+  \frac{\langle R\rangle}{\rho_c^2V^2}
+  &=\frac{V_{d-2}\,J_d(2d)}{2d\,\zeta_d}\\
+  &=\frac{(d-1)\,\Gamma(d-1)\,\Gamma\bigl(\frac d2+1\bigr)}{2\,\Gamma\bigl(\frac{3d}{2}\bigr)}
+  =\frac{\Gamma(d)\cdot\frac d2\,\Gamma\bigl(\frac d2\bigr)}{2\,\Gamma\bigl(\frac{3d}{2}\bigr)}\\
+  &=\frac{\Gamma(d+1)\,\Gamma\bigl(\frac d2\bigr)}{4\,\Gamma\bigl(\frac{3d}{2}\bigr)}
+  =f_0(d).
+\end{aligned}
+\]
+}
+
+$d=2$ では $V_0=2$ より $\zeta_2=1/2$ となり、前節の $V=T^2/2$ と $f_0(2)=1/4$ に一致する。
+体積は第\ref{ch:continuum}章の式~\eqref{eq:diamond-explicit} の領域の体積であり、
+第\ref{ch:expA}章と第\ref{ch:expB}章の数値実験で点を配置する領域の大きさを与える。
+上の計算からわかるように、全体のスケール変換 $T\to aT$ のもとで $\langle R\rangle\propto T^{2d}$、$V^2\propto T^{2d}$ であり、
+比 $\langle R\rangle/\langle n\rangle^2$ が $T$ や $\rho_c$ によらないことは、積分を評価する前から次元の数え上げでわかる。
+
+
+% =====================================================================
+\section{$k$-chain を用いた次元推定}
+\label{sec:dim-kchain}
+% =====================================================================
+第\ref{ch:causet}章の chain の言葉では、$R$ は 2-chain の個数である。
+Meyer の方法は、これを一般の $k$-chain に拡張する~\cite{Surya}。
+
+\Definition{$k$-chain の個数(Surya~\cite{Surya}, \S~4.1)}{
+有限因果集合 $C$ に含まれる $k$-chain の総数を $C_k$ と書く。
+特に $C_1=n$、$C_2=R$ である。
+}
+
+$d$ 次元 Minkowski 時空の因果ダイヤモンド $A_d[p,q]$ に sprinkling された因果集合では、
+$k$-chain の要素を順に選ぶことは、入れ子状の因果ダイヤモンド
+$A_d[p,q]\supset A_d[x_1,q]\supset A_d[x_2,q]\supset\cdots$
+から点を順に選ぶことに対応する。
+そのため $\langle C_k\rangle$ は、次の入れ子状の多重積分で表される~\cite{Surya}。
+\[
+  \langle C_k\rangle
+  =
+  \rho_c^k
+  \int_{A_d[p,q]}d^dx_1
+  \int_{A_d[x_1,q]}d^dx_2
+  \cdots
+  \int_{A_d[x_{k-1},q]}d^dx_k .
+\]
+$k=2$ は式~\eqref{eq:R-integral} である。
+Meyer はこの積分を帰納的に評価し、次の結果を得た。
+
+\Proposition{$k$-chain の期待値(Surya~\cite{Surya}, \S~4.1, 式~(19))}{
+$d$ 次元 Minkowski 時空の因果ダイヤモンド（体積 $V$）に、
+密度 $\rho_c$ で Poisson sprinkling を行う。
+このとき
+\[
+  \boxed{
+  \langle C_k\rangle=\rho_c^k\,\chi_k(d)\,V^k
+  }
+\]
+が成り立つ。ここで
+\[
+  \chi_k(d)
+  :=
+  \frac{1}{k}
+  \left(\frac{\Gamma(d+1)}{2}\right)^{k-1}
+  \frac{
+    \Gamma\!\left(\frac{d}{2}\right)\Gamma(d)
+  }{
+    \Gamma\!\left(\frac{kd}{2}\right)\Gamma\!\left(\frac{(k+1)d}{2}\right)
+  }.
+\]
+}
+
+$\chi_1(d)=1$ であり、$\chi_2(d)=f_0(d)$ なので、$k=2$ は命題~\ref{prop:mm-relation} に一致する。
+また $\langle n\rangle=\rho_cV$ より
+$\langle C_k\rangle/\langle n\rangle^k=\chi_k(d)$ であり、右辺は $d$ のみに依存する。
+$k\ge3$ の積分の評価は本論文では再現せず、結果を引用する。
+
+次に、点数 $N$ を固定した一様独立生成の場合を考える。
+上の入れ子積分は、$A_d[p,q]^k$ の中で $x_1\prec x_2\prec\cdots\prec x_k$ を満たす点の組の体積である。
+これを $V^k$ で割った $\pi_k$ は、
+$A_d[p,q]$ に一様独立に取った $k$ 点が、この順に chain をなす確率であり、
+$\langle C_k\rangle=\rho_c^kV^k\pi_k$ と書ける。
+上の命題と比べると、$\pi_k=\chi_k(d)$ である。
+
+\Proposition{点数 $N$ を固定した場合の期待値}{
+\label{prop:fixedN-expectation}
+$N\ge k$ とする。
+$d$ 次元 Minkowski 時空の因果ダイヤモンド $A_d[p,q]$ に、
+$N$ 個の点を一様かつ独立に生成する。
+得られる因果集合の $k$-chain の個数 $C_k$ について
+\[
+  \boxed{
+  \mathbb{E}[C_k]=(N)_k\,\chi_k(d),
+  \qquad
+  (N)_k:=N(N-1)\cdots(N-k+1)
+  }
+\]
+が成り立つ。
+特に $k=2$ では、$\mathbb{E}[R]=N(N-1)f_0(d)$ より
+\[
+  \mathbb{E}[r]=2f_0(d)
+\]
+であり、$N$ に依存しない。
+}
+\Proof{
+$k$-chain は、互いに異なる添字の順序付きの組 $(i_1,\ldots,i_k)$
+であって $x_{i_1}\prec\cdots\prec x_{i_k}$ を満たすものと一対一に対応する
+（chain の並び順は順序から一意に決まる）。
+そのような添字の組は $(N)_k$ 個ある。
+点は独立で同じ分布に従うから、各組が chain をなす確率はすべて $\pi_k$ に等しく、
+期待値の線形性から $\mathbb{E}[C_k]=(N)_k\pi_k=(N)_k\chi_k(d)$ を得る。
+$k=2$ では $(N)_2=N(N-1)$ と $\chi_2=f_0$ より従う。
+}
+
+この命題は、第\ref{sec:sprinkling}節の「Poisson sprinkling を $N$ で条件づけたもの」
+という対応を使わずに、入れ子積分を確率として読み直すことで導いた。
+この対応を認めると、二つの設定は整合している。
+実際、Poisson 分布の階乗モーメントは $\langle (n)_k\rangle=(\rho_cV)^k$ であるから
+$\langle C_k\rangle=\langle (n)_k\rangle\chi_k(d)=\rho_c^k\chi_k(d)V^k$ となり、
+上の命題に一致する。
+なお、光円錐の境界は体積ゼロなので、確率 $1$ で、
+因果的先行関係 $\prec$ と時間的先行関係 $\chron$ は異なる点の組について一致する。
+
+
+% =====================================================================
+\section{次元推定量の定義}
+\label{sec:dim-estimators}
+% =====================================================================
+前節までの結果から、順序不変量の観測値を次元のみの関数と比べることで、一つの因果集合に次元を割り当てられる。
+本節では、まず推定量を数学的に定義し（上限は設けない）、
+次に本論文の数値実験で用いる探索範囲と推定失敗を定める（第\ref{subsec:dim-numerics}節）。
+出典と本論文での位置づけは表~\ref{tab:estimator-source} のとおりである。
+
+\begin{table}[htbp]
+  \centering
+  \caption{次元推定に関わる内容の出典と、本論文での位置づけ。}
+  \label{tab:estimator-source}
+  \small
+  \begin{tabular}{p{0.42\textwidth}p{0.48\textwidth}}
+    \hline
+    内容 & 出典・位置づけ \\
+    \hline
+    ordering fraction、Myrheim--Meyer relation & Myrheim、Meyer（\cite{Surya}, \S~4.1 を通して引用） \\
+    $\langle C_k\rangle$ の公式 & Meyer（\cite{Surya}, \S~4.1, 式~(19)） \\
+    逆関数で次元を定めること & \cite{Surya}, \S~4.1 の方法 \\
+    $(n)_k$ による規格化 & 命題~\ref{prop:fixedN-expectation} に基づく本論文の設定 \\
+    分母を $n^2$ とする推定 & Abajian--Carlip~\cite{AbajianCarlip} の式~(2.2) を一つの因果集合に適用したもの \\
+    $f_E$ の単調性（命題~\ref{prop:fE-monotone}） & 本論文で証明 \\
+    探索範囲 $[1,20]$ と推定失敗の判定 & 本論文の数値実験の設定 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+逆関数を用いるには、方程式 $f_E(d)=\widehat p_E$ の解がただ一つであることが必要である。
+そこで、まず比較に用いる関数の単調性を示す。
+$f_0$ と $\chi_k$ はガンマ関数で定義されているので、
+第\ref{sec:dim-general}節の計算（$d\ge2$ の整数を対象とする）とは独立に、実数 $d\ge1$ へ拡張して用いる。
+
+\Proposition{$f_E$ の単調性}{
+\label{prop:fE-monotone}
+$f_{\mathrm{MM}}:=2f_0$ と $\chi_k$（$k\ge3$）は、$[1,\infty)$ で連続かつ狭義単調減少であり、
+\[
+  f_{\mathrm{MM}}(1)=1,\qquad \chi_k(1)=\frac{1}{k!},\qquad
+  \lim_{d\to\infty}f_{\mathrm{MM}}(d)=\lim_{d\to\infty}\chi_k(d)=0
+\]
+を満たす。
+したがって、$f_{\mathrm{MM}}$ は $[1,\infty)$ から $(0,1]$ への、
+$\chi_k$ は $[1,\infty)$ から $(0,1/k!]$ への全単射である。
+}
+\Proof{
+ディガンマ関数 $\psi:=\Gamma'/\Gamma$ は $(0,\infty)$ で
+$\psi'(x)=\sum_{m\ge0}(x+m)^{-2}>0$、$\psi''(x)=-2\sum_{m\ge0}(x+m)^{-3}<0$ を満たすので、
+狭義単調増加かつ狭義に上に凸である。
+
+\textbf{$f_{\mathrm{MM}}$.}\quad
+$\dfrac{\mathrm{d}}{\mathrm{d}d}\log f_0(d)=\psi(d+1)+\tfrac12\psi\bigl(\tfrac d2\bigr)-\tfrac32\psi\bigl(\tfrac{3d}{2}\bigr)$ である。
+重み $2/3$、$1/3$ の Jensen の不等式（$d+1\neq d/2$ なので狭義）と $\psi$ の単調性から
+\[
+  \frac23\psi(d+1)+\frac13\psi\Bigl(\frac d2\Bigr)
+  <\psi\Bigl(\frac{5d}{6}+\frac23\Bigr)
+  \le\psi\Bigl(\frac{3d}{2}\Bigr)
+\]
+が成り立つ。最後の不等式は $5d/6+2/3\le3d/2\Leftrightarrow d\ge1$ による。
+両辺を $3/2$ 倍すると、導関数は $d\ge1$ で負である。
+
+\textbf{$\chi_k$（$k\ge3$）.}\quad
+\[
+\begin{aligned}
+  \frac{\mathrm{d}}{\mathrm{d}d}\log\chi_k(d)
+  ={}&(k-1)\psi(d+1)+\frac12\psi\Bigl(\frac d2\Bigr)+\psi(d)\\
+  &-\frac k2\psi\Bigl(\frac{kd}{2}\Bigr)-\frac{k+1}{2}\psi\Bigl(\frac{(k+1)d}{2}\Bigr)
+\end{aligned}
+\]
+の正の項と負の項の係数の和はどちらも $k+\tfrac12$ である。
+正の項には Jensen の不等式を、負の項には $\psi$ の単調性（$\psi((k+1)d/2)>\psi(kd/2)$）を用いると、
+\[
+  \frac{\mathrm{d}}{\mathrm{d}d}\log\chi_k(d)
+  <\Bigl(k+\frac12\Bigr)\Bigl[\psi(M)-\psi\Bigl(\frac{kd}{2}\Bigr)\Bigr]
+\]
+を得る。ここで $M:=\bigl[(k+\frac14)d+(k-1)\bigr]/(k+\frac12)$ は正の項の引数の重み付き平均である。
+$M\le kd/2$ は $(k-1)\le\frac{2k^2-3k-1}{4}\,d$ と同値であり、
+$d\ge1$ では右辺は $\frac{2k^2-3k-1}{4}$ 以上で、
+$\frac{2k^2-3k-1}{4}-(k-1)=\frac{(2k-1)(k-3)}{4}\ge0$ である。
+よって $M\le kd/2$ となり、導関数は $d\ge1$ で負である。
+
+\textbf{端の値.}\quad
+$f_{\mathrm{MM}}(1)=2\Gamma(2)\Gamma(\frac12)/(4\Gamma(\frac32))=1$ である。
+$\chi_k(1)$ は倍角公式
+$\Gamma\!\left(\frac{k}{2}\right)\Gamma\!\left(\frac{k+1}{2}\right)=2^{1-k}\sqrt{\pi}\,\Gamma(k)$
+から $1/k!$ と計算できる。
+また Stirling の公式 $\log\Gamma(x)=x\log x-x+O(\log x)$ を用いると、
+$d\log d$ と $d$ の項は打ち消し合い、
+\[
+  \log\chi_k(d)=-c_kd+O(\log d)
+\]
+となる。ここで
+\[
+  c_k:=\frac12\Bigl[\log2+k\log\frac k2+(k+1)\log\frac{k+1}{2}\Bigr]>0
+\]
+である（$k=2$ が $f_0$ である）。よって $d\to\infty$ で $0$ に収束する。
+連続性と中間値の定理から全単射であることが従う。
+}
+
+$f_E(1)$ の値は、1次元では異なる二点が常に因果的に比較可能である（全順序になる）ことと整合する。
+実際、全順序の $n$ 要素集合では $R=\binom n2$、$C_k=\binom nk$ である。
+
+\Definition{次元推定量(Surya~\cite{Surya}, \S~4.1 をもとに構成)}{
+\label{def:estimators}
+$n$ 要素の有限因果集合 $C$ に対して、次の\textbf{観測値} $\widehat p_E$ と比較関数 $f_E$ を定める。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item \textbf{MM 推定量}（$n\ge2$）：
+        \[
+          \widehat p_{\mathrm{MM}}:=r=\frac{2R}{n(n-1)},
+          \qquad
+          f_{\mathrm{MM}}(d):=2f_0(d).
+        \]
+  \item \textbf{$k$-chain 推定量}（$k\ge3$、$n\ge k$）：
+        \[
+          \widehat p_{k}:=\frac{C_k}{(n)_k},
+          \qquad
+          f_{k}(d):=\chi_k(d).
+        \]
+  \item \textbf{AC 推定量}（$n\ge1$。Abajian--Carlip~\cite{AbajianCarlip}, 式~(2.2) をもとに構成）：
+        \[
+          \widehat p_{\mathrm{AC}}:=\frac{2R}{n^2},
+          \qquad
+          f_{\mathrm{AC}}(d):=f_{\mathrm{MM}}(d).
+        \]
+\end{enumerate}
+推定量 $E$ に対して、方程式
+\[
+  f_E(d)=\widehat p_E
+\]
+が $d\ge1$ に解をもつとき、その解（命題~\ref{prop:fE-monotone} より一意）を
+\[
+  \widehat d_E:=f_E^{-1}(\widehat p_E)
+\]
+と書き、$C$ の\textbf{次元推定値}という。
+解をもたないとき、および $n$ が上の範囲になく $\widehat p_E$ が定義されないとき、$\widehat d_E$ は定義されない。
+}
+
+第\ref{sec:order-number}節の記号では、
+$\widehat p_E$ が $r_E(C)$ に、$\widehat d_E$ が $d_E(C)$ に当たる。
+上の定義は、同節の二段階の論理の (ii) の具体的な形であり、
+期待値の関係（命題~\ref{prop:mm-relation}、命題~\ref{prop:fixedN-expectation}）を逆向きに用いている。
+$\widehat d_{\mathrm{MM}}$ を Myrheim--Meyer 次元（MM 次元）と呼ぶ。
+数値実験では、MM 推定量、3-chain 推定量、4-chain 推定量（以下 MM、k3、k4 と書く）と AC 推定量を用いる。
+AC 推定量は第\ref{ch:expB}章でだけ用いる。
+
+\textbf{因子 $2$ と分母について。}\quad
+MM 推定量で $f_{\mathrm{MM}}=2f_0$ と因子 $2$ が付くのは、
+$r$ が二要素の組 $\binom{n}{2}$ に対する related な組の割合であるのに対し、
+$f_0(d)$ は順序を指定した二点について $x_1\prec x_2$ となる確率であり、
+related となる確率はどちらが先かの二通りを合わせて $2f_0(d)$ になるからである。
+分母に $n^k$ でなく $(n)_k$ を用いるのは、
+命題~\ref{prop:fixedN-expectation} により $\mathbb{E}[\widehat p_E]=f_E(d)$ が
+$N$ によらず厳密に成り立つようにするためである。
+なお $k=2$ の $k$-chain 推定量は $\widehat p_2=r/2$、$f_2=f_{\mathrm{MM}}/2$ であり、MM 推定量と同じなので、(2) では $k\ge3$ とした。
+
+\Proposition{観測値の範囲と推定値の存在}{
+\label{prop:phat-range}
+$n\ge k$ 要素の任意の有限因果集合について
+\[
+  0\le\widehat p_k\le\frac{1}{k!}=f_k(1),
+  \qquad
+  0\le\widehat p_{\mathrm{MM}}\le1=f_{\mathrm{MM}}(1)
+\]
+が成り立つ（MM は $n\ge2$）。
+したがって、$\widehat d_E$（$E=\mathrm{MM}$、$k$-chain）が存在するのは $\widehat p_E>0$、
+すなわち $R>0$ または $C_k>0$ のときであり、そのときに限る。
+}
+\Proof{
+$k$-chain は、全順序をなす $k$ 要素部分集合と一対一に対応する
+（並び順は順序から一意に決まる）。
+よって $C_k\le\binom{n}{k}=(n)_k/k!$ であり、$\widehat p_k=C_k/(n)_k\le1/k!$ である。
+MM 推定量でも、$R\le\binom{n}{2}$ より $\widehat p_{\mathrm{MM}}=R/\binom{n}{2}\le1$ である。
+後半は、命題~\ref{prop:fE-monotone} より $f_E$ の値域が $(0,f_E(1)]$ であることから従う。
+}
+
+すなわち、数学的には推定値が存在しないのは $R=0$ や $C_k=0$ の場合だけであり、
+このとき方程式の解は $d\to\infty$ の極限に当たる。
+
+\textbf{AC 推定量について。}\quad
+Abajian--Carlip~\cite{AbajianCarlip} の式~(2.2) は、
+命題~\ref{prop:mm-relation} の計数の期待値の比 $\langle C_2\rangle/\langle C_1\rangle^2=f_0(d)$ を用いている。
+AC 推定量は、この期待値の比を一つの因果集合の比 $R/n^2$ に置き換えたものであり、
+$f_0(d)=R/n^2$ と $f_{\mathrm{MM}}(d)=2R/n^2$ は同値である。
+これは先行研究の式そのものではなく、本論文がそれを個々の因果集合に適用した形であることに注意する。
+MM 推定量との関係は
+\[
+  \widehat p_{\mathrm{AC}}=\frac{n-1}{n}\,\widehat p_{\mathrm{MM}}
+\]
+であり、$n$ が大きければ差は小さい。しかし $n$ が小さいときは、次の命題のとおり大きく異なる。
+
+\Proposition{分母を $n^2$ とした推定の値の範囲}{
+\label{prop:ac-range}
+$n\ge2$ 要素の任意の有限因果集合について
+\[
+  0\le\widehat p_{\mathrm{AC}}=\frac{2R}{n^2}\le\frac{n-1}{n}<1=f_{\mathrm{MM}}(1)
+\]
+が成り立ち、等号 $\widehat p_{\mathrm{AC}}=(n-1)/n$ は全順序のときに限る。
+したがって、$\widehat d_{\mathrm{AC}}$ は $R>0$ のとき存在し、$f_{\mathrm{MM}}^{-1}\bigl((n-1)/n\bigr)>1$ 以上である。
+特に、関係のある二要素だけからなる因果集合（$n=2$、$R=1$）では
+\[
+  \widehat p_{\mathrm{AC}}=\frac12=f_{\mathrm{MM}}(2),\qquad
+  \widehat p_{\mathrm{MM}}=r=1=f_{\mathrm{MM}}(1)
+\]
+であるから、$\widehat d_{\mathrm{AC}}=2$、$\widehat d_{\mathrm{MM}}=1$ である。
+}
+\Proof{
+$R\le\binom n2=n(n-1)/2$ であり、
+等号はすべての二要素が related のとき、すなわち全順序のときに限る。
+よって $2R/n^2\le(n-1)/n$ である。
+$f_{\mathrm{MM}}$ は狭義単調減少なので（命題~\ref{prop:fE-monotone}）、
+$f_{\mathrm{MM}}(\widehat d_{\mathrm{AC}})=\widehat p_{\mathrm{AC}}\le(n-1)/n$ から
+$\widehat d_{\mathrm{AC}}\ge f_{\mathrm{MM}}^{-1}\bigl((n-1)/n\bigr)$ を得る。
+$n=2$、$R=1$ の値は、表~\ref{tab:f0-values} の $f_0(2)=1/4$、$f_0(1)=1/2$ と $f_{\mathrm{MM}}=2f_0$ による。
+}
+
+関係のある二要素だけの因果集合は、二要素が一列に並んだ全順序である。
+1次元の時空では異なる二点が常に比較可能であることを思い出すと、
+$r$ がこれを $1$ 次元と判定するのは自然である。
+一方、分母を $n^2$ とすると、全順序でも $\widehat p_{\mathrm{AC}}$ は $f_{\mathrm{MM}}(1)=1$ に届かず、
+$n=2$ ではちょうど $2$ 次元の値 $f_{\mathrm{MM}}(2)$ に一致する。
+この違いは、第\ref{sec:small-theory}節と第\ref{ch:expB}章で詳しく扱う。
+
+\textbf{不偏性。}\quad
+命題~\ref{prop:fixedN-expectation} より、Minkowski 時空の因果ダイヤモンドに
+$N$ 個の点を一様独立に取る限り、MM と $k$-chain 推定量では
+$N\ge k$（MM では $N\ge2$）ならば $\mathbb{E}\bigl[\widehat p_E\bigr]=f_E(d)$ が $N$ によらず成り立つ。
+すなわち $\widehat p_E$ は $f_E(d)$ の不偏推定量であり、$d=f_E^{-1}\bigl(\mathbb{E}[\widehat p_E]\bigr)$ である。
+一方、AC 推定量では
+\[
+  \mathbb{E}\bigl[\widehat p_{\mathrm{AC}}\bigr]=\frac{N-1}{N}\,f_{\mathrm{MM}}(d)
+\]
+であり、有限の $N$ では不偏でない。
+なお、Poisson sprinkling では、計数の期待値の比について
+$2\langle R\rangle/\langle n\rangle^2=f_{\mathrm{MM}}(d)$ が厳密に成り立つ（命題~\ref{prop:mm-relation}）。
+これは、因果集合ごとの比 $2R/n^2$ の平均とは区別する（第\ref{ch:expB}章）。
+
+
+% =====================================================================
+\subsection{数値計算における探索範囲と推定失敗}
+\label{subsec:dim-numerics}
+% =====================================================================
+定義~\ref{def:estimators} は、数学的には解の上限を設けない。
+本論文の数値実験では、方程式 $f_E(d)=\widehat p_E$ を有限の区間
+\[
+  d\in[1,d_{\max}],\qquad d_{\max}=20
+\]
+で数値的に解く。
+$d_{\max}=20$ は本論文で設定した探索範囲の上限であり、推定量の定義から導かれるものではない。
+本論文で扱う背景時空の次元（$d\le5$）よりも十分大きくとっている。
+この区間で解が得られない試行を、本論文では\textbf{推定失敗}と呼ぶ。
+推定に成功する事象は
+\[
+  S_E:=\bigl\{\,\widehat p_E\ \text{が定義され},\ f_E(d_{\max})\le\widehat p_E\le f_E(1)\,\bigr\}
+\]
+である。推定失敗には、原理的に次の三つの場合がある。
+\begin{enumerate}[label=(\roman*),leftmargin=2.5em]
+  \item \textbf{観測値が定義されない}：$n<2$（MM）、$n<k$（$k$-chain）、$n=0$（AC）の場合。
+  \item \textbf{数学的に解が存在しない}：$\widehat p_E=0$、すなわち $R=0$ や $C_k=0$ の場合。
+  \item \textbf{解が探索範囲の外にある}：$0<\widehat p_E<f_E(d_{\max})$ の場合。
+        数学的には $d_{\max}$ より大きい解が存在するが、探索範囲の外である。
+\end{enumerate}
+本論文の数値実験の範囲では、(iii) は起こらない。
+実際、$f_{\mathrm{MM}}(20)\approx5.0\times10^{-8}$、$\chi_3(20)\approx1.2\times10^{-19}$、$\chi_4(20)\approx1.6\times10^{-33}$ である一方、
+正の観測値の最小値は $\widehat p_{\mathrm{MM}}\ge2/(n(n-1))$、$\widehat p_{\mathrm{AC}}\ge2/n^2$、$\widehat p_k\ge1/(n)_k$ であり、
+本論文の実験の要素数（$n\le1600$ 程度）ではいずれも $f_E(20)$ より大きい。
+したがって、本論文の推定失敗はすべて (i) か (ii)、すなわち数学的にも推定値が定義されない場合である。
+$d_{\max}=20$ のために推定値が得られなかった試行はない。
+
+実装上の扱いは次のとおりである（詳細は付録~\ref{app:reproducibility}、付録~\ref{app:expB}）。
+第\ref{ch:expA}章では \texttt{scipy.optimize.brentq} で区間 $[1,20]$ の解を求め、
+求根に失敗した試行を推定失敗とする。
+このとき、全順序で $\widehat p_E=f_E(1)$ ちょうど（数学的には $\widehat d_E=1$）となる場合には、
+浮動小数点誤差によって失敗として扱われ得る。
+第\ref{ch:expB}章では、$\widehat p_E\ge f_E(1)$ のとき $\widehat d_E=1$、
+$\widehat p_E\le f_E(d_{\max})$ のとき推定失敗とし、それ以外を同じ区間で求根する。
+上の評価より、二つの実装は浮動小数点誤差による端点の扱いを除いて同じ結果を与える。
+ただし、第\ref{ch:expA}章の条件（$N\ge50$）では全順序は現れないので、結果に影響しない。
+
+\textbf{成功した試行に限った平均。}\quad
+推定失敗が起こり得る場合、$\mathbb{E}[\widehat d_E]$ は定義できず、
+数値実験で計算する平均・標準偏差・RMSE は成功した試行だけの条件付きの量（$\mathbb{E}[\widehat d_E\mid S_E]$ など）である。
+したがって、有限の $N$ で観測されるずれには、次の二つの原因が含まれ得る。
+\begin{enumerate}[label=(\alph*),leftmargin=2.5em]
+  \item \textbf{非線形性}：
+        $f_E^{-1}$ は線形ではないから、一般に
+        $\mathbb{E}\bigl[f_E^{-1}(\widehat p_E)\bigr]\neq f_E^{-1}\bigl(\mathbb{E}[\widehat p_E]\bigr)$
+        である。
+  \item \textbf{選択効果}：
+        失敗した試行を除くと、一般に $\mathbb{E}[\widehat p_E\mid S_E]\neq\mathbb{E}[\widehat p_E]$ となる。
+\end{enumerate}
+(b) の向きは次のように決まる。
+点数 $N\ge k$ を固定した MM と $k$-chain 推定量では、上で見たとおり失敗するのは $\widehat p_E=0$ のときだけなので、
+$\mathbb{E}[\widehat p_E\mathbf 1_{S_E}]=\mathbb{E}[\widehat p_E]=f_E(d)$ であり、
+\[
+  \mathbb{E}[\widehat p_E\mid S_E]
+  =
+  \frac{f_E(d)}{\mathbb{P}(S_E)}
+  \ \ge\ f_E(d)
+\]
+が成り立つ（失敗が起こり得る場合は真に大きい）。
+すなわち、成功した試行だけの $\widehat p_E$ の平均は $f_E(d)$ より大きい側にずれ、
+$\widehat d_E$ を小さい側へ引く。
+失敗率が大きい条件では (a) と (b) を分けて読む必要がある。
+第\ref{ch:expA}章では点の多い条件でこれらの大きさを数値的に評価し、
+点の少ない条件での分解は第\ref{sec:small-average}節で述べ、第\ref{ch:expB}章で測る。
+
+\textbf{推定失敗の扱い方。}\quad
+上では、推定に失敗した試行を除き、残りの試行だけで平均をとった。
+これは一つの選び方であり、失敗した試行に次元 $0$ を割り当てて平均に含める、
+あるいはどの要素とも related でない要素（孤立した要素）を先に取り除いてから推定する、といった扱いもある
+（Abajian--Carlip~\cite{AbajianCarlip} は孤立した要素の扱いを二通り考えている）。
+孤立した要素は、次元が高いほど、また要素数が少ないほど多く現れ、その扱いによって推定値が変わる。
+第\ref{ch:expA}章では、孤立した要素を含めたまま推定し、失敗した試行を除く扱いだけを用いる。
+三つの扱いの定義は第\ref{sec:small-iso}節で、比較は第\ref{ch:expB}章で行う。
+
+
+% =====================================================================
+\section{推定値の偏りとばらつき}
+\label{sec:dim-bias}
+% =====================================================================
+
+期待値 $\mathbb{E}[\hat p_E]$ が $f_E(d)$ に一致しても、一つの因果集合から得る推定値 $\hat d_E$ は実現ごとに異なり、
+その平均も $d$ に一致するとは限らない。
+本節では、偏りの原因の一つである非線形性（第\ref{subsec:dim-numerics}節の (a)）と、ばらつきの大きさについて、一般に言えることを述べる。
+証明は付録~\ref{sec:app-A-theory}節に示す。
+
+\subsection{非線形性による偏り}
+\label{subsec:dim-jensen}
+
+\Proposition{凸性によるバイアスの符号}{
+\label{prop:jensen-bias}
+$a<b$ とし、関数 $f:[a,b]\to\mathbb{R}$ が連続で、狭義単調減少かつ下に凸であるとする。
+$\hat p$ を、確率 1 で区間 $[f(b),f(a)]$ に値をとる確率変数とし、ある $d\in[a,b]$ に対して $E[\hat p]=f(d)$ であるとする。
+このとき
+\[
+  E\bigl[f^{-1}(\hat p)\bigr]\ \ge\ d
+\]
+が成り立つ。
+}
+
+
+\begin{RemarkBox}
+\textbf{命題~\ref{prop:jensen-bias} と条件付きバイアス}\quad
+
+$f_E$（$E=\mathrm{MM},\mathrm{k3},\mathrm{k4}$）は命題~\ref{prop:fE-monotone} により連続かつ狭義単調減少である。
+一方、$[1,20]$ で下に凸であることは、刻み $10^{-4}$ の格子点で 2 階の差分の符号を調べて確認したものであり、区間全体の証明ではない。
+また、失敗が一度も観測されなくても、成功確率が 1 であることにはならない。
+したがって、実験結果に上の命題を直接適用して真のバイアスを非負と断定することはできない。
+
+成功事象を $S_E$、$g=f_E^{-1}$ とし、$P(S_E)>0$ とする。
+$g$ が成功時の値域で下に凸なら、条件付き Jensen の不等式から
+\[
+ E[g(\hat p_E)\mid S_E]\ge g(E[\hat p_E\mid S_E])
+\]
+を得る。
+しかし、一般には $E[\hat p_E\mid S_E]\ne f_E(d)$ であるため、右辺が $d$ 以上とは限らない。
+\end{RemarkBox}
+
+\subsection{ordering fraction の分散と推定値のばらつき}
+\label{subsec:dim-var}
+
+次に、推定値のばらつき（標準偏差、SD）を考える。
+その大きさは、$\hat p_E$ の分散から見積もれる。
+独立同分布の確率変数の標本平均の分散は、標本の大きさを $m$ として $\mathrm{Var}[Y]/m$ であるが（鈴木・合田~\cite{SuzukiAida}、定理 1.3 (2)、p.~8）、
+ordering fraction は点の組についての指示関数の平均であり、組の間に依存があるので、この定理は直接は使えない。
+そこで、MM 推定量について、分散の式を直接示す。
+
+\Proposition{ordering fraction の分散}{
+\label{prop:var-r}
+$N\ge2$ とする。
+ある領域に $N$ 個の点を独立に、同じ分布に従って生成し、得られる因果集合の ordering fraction を $r$ とする。
+二点が related である確率を $P=E[r]$ とし、点 $x$ を固定したとき、独立に取った別の一点が $x$ と related である確率を $q(x)$ とする。
+$X$ を同じ分布に従う点として
+\[
+  c_2:=P(1-P),\qquad c_1:=\mathrm{Var}\bigl[q(X)\bigr]
+\]
+とおく。
+このとき
+\begin{equation}
+  \mathrm{Var}(r)=\frac{2}{N(N-1)}\Bigl[c_2+2(N-2)\,c_1\Bigr]
+  \label{eq:A-var}
+\end{equation}
+が成り立つ。
+さらに $c_1\le c_2\le\tfrac14$ であり、したがって $\mathrm{Var}(r)<1/N$ である。
+}
+
+
+\Explanation{
+\textbf{式~\eqref{eq:A-var} の意味.}\quad
+括弧の中の第 1 項 $c_2$ は、同じ組どうしの寄与である。
+第 2 項は、点を一つ共有する組どうしの寄与であり、$2(N-2)$ 個あるので $N$ が大きいほど支配的になる。
+$c_1>0$ のとき、$N$ が大きければ $\mathrm{Var}(r)\simeq4c_1/N$ となり、$r$ の標準偏差は $N^{-1/2}$ に比例する。
+$q(x)$ は点 $x$ の位置によって変わるので、Minkowski 時空では $c_1>0$ であると考えられる（第\ref{ch:expC}章の表~\ref{tab:C-c1c2} で数値的に評価する）。
+$c_1$ が $c_2$ に比べて非常に小さい場合には、$N$ がある程度大きくなるまで第 1 項が効き、SD の減り方が $N^{-1/2}$ からずれ得る。
+第\ref{ch:expC}章では、円柱時空でこの場合が現れる。
+}
+
+上界 $\mathrm{Var}(r)<1/N$ は、点の分布や因果関係の定め方によらず、$N\ge2$ のすべての $N$ で成り立つ。
+
+Poisson sprinkling の場合には、Meyer~\cite{Meyer}（pp.~53--54）が $C_2$ の分散を計算し、$C_2$ を体積の 2 乗で割った量の分散が体積に反比例すること、および $C_k$ についても同様であることを述べている。
+このような組に対する対称な指示関数の平均は U 統計量であり、上の導出はその分散計算の本設定への適用である。
+$\hat p_3$、$\hat p_4$ についても、点を共有しない組が独立であることから、同じ数え方で分散が $N^{-1}$ のオーダーになると考えられるが、本論文では示していない。
+
+\Explanation{
+\textbf{$\hat p_E$ のばらつきから $\hat d_E$ のばらつきへ.}\quad
+$\hat p_E$ のゆらぎが小さいとき、$f_E^{-1}$ を $f_E(d)$ のまわりで 1 次まで展開すると
+\begin{equation}
+  \hat d_E-d\ \simeq\ \frac{\hat p_E-f_E(d)}{f_E'(d)},
+  \qquad\text{したがって}\qquad
+  \mathrm{SD}(\hat d_E)\ \simeq\ \frac{\mathrm{SD}(\hat p_E)}{|f_E'(d)|}
+  \label{eq:sd-linear}
+\end{equation}
+である。
+右辺の分母は $N$ によらないので、$\mathrm{SD}(\hat p_E)$ が $N^{-1/2}$ のオーダーであれば、$\mathrm{SD}(\hat d_E)$ も $N^{-1/2}$ のオーダーになる。
+MM については、$c_1>0$ のとき式~\eqref{eq:A-var} から前者が従う。
+これは展開にもとづく見積もりであり、証明ではない。
+}
+
+
+% =====================================================================
+\section{次元縮退と先行研究}
+\label{sec:small-dimred}
+% =====================================================================
+
+\subsection{量子重力における次元縮退}
+古典物理では時空の次元は最初に与える定数であるが、量子重力では尺度に依存する量になり得る。
+Carlip のレビュー~\cite{CarlipReview} は、互いに大きく異なる複数のアプローチ（causal dynamical triangulations、漸近的安全性、高温の弦理論など）に、短い距離で時空の実効的な次元が $d\approx2$ まで下がるという共通の兆候があることをまとめている。
+これを\textbf{次元縮退}（dimensional reduction）という。
+量子重力研究において $d\approx2$ への縮退がとくに注目される背景には、理論の枠組みを超えた普遍性と、重力理論の短距離での振る舞いがある~\cite{CarlipReview}。
+第一に、次元縮退は causal dynamical triangulations（CDT）やループ量子重力理論のような\textbf{背景独立}なアプローチだけでなく、漸近的安全性、Ho\v{r}ava--Lifshitz 重力、さらには高温極限の超弦理論（Atick--Witten の相転移）のような\textbf{背景構造を仮定する}アプローチにおいても独立に報告されている~\cite{CarlipReview}。
+出発点や量子化の手法がまったく異なる複数の理論が、短い距離の極限でそろって $d\approx2$ という同じ値を指し示すことは、次元縮退が特定の定式化に依存しない量子時空の普遍的な性質である可能性を示唆している。
+第二に、4 次元時空における一般相対性理論は摂動論的に繰り込み不可能であるのに対し、2 次元時空では重力の結合定数が無次元となり理論の紫外発散が大きく緩和されるため、短距離で実効次元が 2 へ下がる現象は量子重力が破綻を回避する機構としても議論されている。
+また、物理的な描像としては、Planck 尺度付近で光円錐が極端に狭まり空間的な隣接点どうしが因果的に切り離される「漸近的静寂（asymptotic silence）」によって、時間方向と一つの空間方向のみが支配的になる現象と結びつけられている~\cite{CarlipReview}。
+一方で、次元縮退を論じるには、何で次元を測るかを決める必要がある。
+次元に単純に依存する量を選び、その値から次元を読み取るものを\textbf{次元推定量}という（\cite{CarlipReview}, \S~2）。
+スケーリングによる次元、ランダムウォークの戻り確率から定めるスペクトル次元、因果構造を使う Myrheim--Meyer 次元などがあり、
+滑らかな多様体ではどれも通常の次元を与えるが、次元の意味がはっきりしない状況では推定量ごとに値が異なり得る。
+実際、因果集合上のスペクトル次元は、用いる d'Alembertian によって短い距離で増加したり 2 に下がったりする（\cite{CarlipReview}, \S~3.4）。
+Carlip~\cite{CarlipReview}（\S~3.9）自身も、次元をどう測るかによって結果が異なり得ることに注意を促している。
+
+\subsection{Abajian--Carlip の研究}
+\label{sec:small-ac}
+以下、ページ番号は arXiv 版（arXiv:1710.00938v1）による。
+
+\textbf{推定量.}\quad
+Abajian--Carlip は、$\langle C_2\rangle/\langle C_1\rangle^2=f_0(d)$（\cite{AbajianCarlip}, 式~(2.2)。命題~\ref{prop:mm-relation} と同じ）を\textbf{任意の}因果集合に当てはめ、この式が成り立つ $d$ を Myrheim--Meyer 次元 $d_M$ と定義した（p.~2）。
+一つの因果集合では $C_1=n$、$C_2=R$ であるから、これは $f_0(d)=R/n^2$ の解であり、第\ref{sec:dim-estimators}節の $\widehat d_{\mathrm{AC}}$ に当たる。
+本論文では、文献でどちらも Myrheim--Meyer 次元と呼ばれる二つの量を区別し、$r=R/\binom n2$ から定める本章の MM 次元を $\widehat d_{\mathrm{MM}}$、$R/n^2$ から定める次元を $\widehat d_{\mathrm{AC}}$ と書く。
+
+\textbf{孤立した要素の扱い.}\quad
+どの要素とも関係をもたない要素があると、$R/n^2=0$ は $d\to\infty$ に対応するので定義があいまいになる（p.~2）。
+彼らは、孤立した点の体積を $0$ とする扱いと、関係を一つももたない（edgeless な）因果集合を数えない扱いを調べたと述べ（p.~3）、
+結果の説明では、edgeless な因果集合を次元 $0$ とする場合と除く場合を比べている（p.~4）。
+
+\textbf{方法と結果.}\quad
+$d=3,4,5$ の Minkowski 時空の因果ダイヤモンドに約 $20$ 点を sprinkling し、背景時空の中で部分ダイヤモンドを順に小さくして、それぞれの点の集合の体積と次元を計算した。
+これを $10{,}000$ 回繰り返し、体積（点の数を単位とする）ごとに次元を平均している（p.~3）。
+決まった個数の要素を大きい因果集合から選ぶ方法は、背景時空の広い範囲にまたがる集合を選んでしまうので採っていない。
+結果（p.~4、図~2--4）は次のとおりである。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item 次元は体積が約 $8$、$16$、$22$ 点（$d=3,4,5$）を下回ると下がり始め、それより大きい体積では背景の次元で安定している。
+  \item 最小値は、edgeless な因果集合を次元 $0$ とすると $d_M\approx0$、除くと $2.08\pm0.26$、$2.13\pm0.39$、$2.19\pm0.40$ である。
+        後者は、関係をもつ最小の因果集合（関係のある二点）の次元が $2$ であることから理解できるとしている。
+\end{enumerate}
+今後の課題として、下がり始める尺度の由来、midpoint scaling 次元での振る舞い、背景時空を使わずに局所的な領域を定めることを挙げている。
+なお、小さい因果ダイヤモンドでは曲率による補正は $O(T^2)$ で消えるので（Roy--Sinha--Surya~\cite{RoySinhaSurya}, \S~5）、短い距離での振る舞いを調べるには平坦な時空で十分である。
+
+\subsection{本論文で区別する四つの要素}
+\label{subsec:small-aim}
+本論文では、点を数個しか含まない因果ダイヤモンドから得られる因果集合を「小さい因果集合」と呼び、背景を平坦な Minkowski 時空に限る。
+この設定では背景の次元はどの尺度でも $d$ であるから、推定値が $d$ から離れたとしても、それは少数の要素からなる因果集合に推定量を当てはめたときの性質である。
+そこで、次の問いを立てる。
+\begin{quote}
+  小さい因果ダイヤモンドで推定値が下がるのは、順序不変量の期待値（集団）のレベルで起きていることなのか。
+  それとも、一つの因果集合から推定値を作るときの規格化と、推定の失敗・孤立した要素の扱いによって生じることなのか。
+\end{quote}
+これに答えるために、Abajian--Carlip の結果を読むときに区別すべき次の四点を、第\ref{sec:small-theory}節で順に扱う。
+\begin{enumerate}[label=(\roman*),leftmargin=2.5em]
+  \item \textbf{規格化}：比の分母が $n^2$ か $n(n-1)$ か。
+  \item \textbf{失敗と孤立した要素の扱い}：上の三通りの読み方。
+  \item \textbf{平均のとり方}：式~(2.2) は集団の平均どうしの関係であるのに対し、図に示されているのは一つずつの因果集合から求めた次元の平均である。
+  \item \textbf{大きさと密度}：「小さい体積」と「少ない点数」の関係。
+\end{enumerate}
+なお、因果集合理論では sprinkling の密度 $\rho_c$ をプランク尺度に固定するので、要素が数個の因果ダイヤモンドはプランク体積程度の領域に対応する。
+Abajian--Carlip が推定値の低下を短い距離での次元縮退と結びつけるのはこの対応による。
+本論文は、この物理的な解釈の当否には立ち入らない。
+
+
+% =====================================================================
+\section{小さい因果集合での次元推定}
+\label{sec:small-theory}
+\label{sec:small-norm}
+% =====================================================================
+本節では、小さい因果集合での推定値を、規格化、推定失敗と孤立した要素の扱い、平均のとり方、大きさと密度の関係の四つに分けて調べる。
+結論を先に述べると、Minkowski 時空への Poisson sprinkling では、集団の比から作った次元はどの大きさでも厳密に $d$ であり（命題~\ref{prop:ens-exact}）、
+一つずつの因果集合から作った推定値の平均は、因果ダイヤモンドを限りなく小さくすると、
+背景の次元によらず、推定量と扱いの組み合わせだけで決まる値（$2$、$1$、$0$）に向かう（命題~\ref{prop:small-limit}）。
+
+本節の命題は本論文で示したものであるが、
+いずれも前節までの結果と Poisson 過程の標準的な性質から従う初等的なものであり、新規性は主張しない
+（Abajian--Carlip を引用する後続の研究を網羅的には確認していないためでもある）。
+証明は付録~\ref{sec:app-B-theory}節にまとめる。
+以下、$f_{\mathrm{AC}}:=f_{\mathrm{MM}}$ と書く。
+$E$ が MM、AC、k3、k4 のいずれのときも、$f_E$ は連続で狭義単調減少である（命題~\ref{prop:fE-monotone}）。
+
+\subsection{規格化による違い}
+$\widehat p_{\mathrm{MM}}=2R/\bigl(n(n-1)\bigr)$ と $\widehat p_{\mathrm{AC}}=2R/n^2$ は、集団の関係（命題~\ref{prop:mm-relation}）を共有し、一つの因果集合から比を作るときの分母だけが異なる。
+定義から直ちに
+\begin{equation}
+  \widehat p_{\mathrm{AC}}=\Bigl(1-\frac1n\Bigr)\widehat p_{\mathrm{MM}}
+  \label{eq:norm-relation}
+\end{equation}
+であり、$R\ge1$ のとき $\widehat p_{\mathrm{AC}}<\widehat p_{\mathrm{MM}}$、したがって $\widehat d_{\mathrm{AC}}>\widehat d_{\mathrm{MM}}$ である。
+また、AC の推定が成功すれば MM の推定も成功する。
+$N$ 個の点を一様独立に取るときは、命題~\ref{prop:fixedN-expectation} より $\mathbb{E}[\widehat p_{\mathrm{AC}}]=(1-1/N)f_{\mathrm{MM}}(d)$ であり（第\ref{sec:dim-estimators}節）、
+AC の規格化は比を小さくして次元を\textbf{上げる}向きに偏る。
+Poisson sprinkling でも、点数 $n$ で条件づければ同じ式が成り立つ（第\ref{sec:sprinkling}節）。
+なお、Poisson 分布では $\langle n(n-1)\rangle=\mu^2=\langle n\rangle^2$ であるのに対し $\langle n^2\rangle=\mu^2+\mu$ であるから、
+集団の関係の $\langle n\rangle^2$ の一つの因果集合での「代わり」としては、期待値が一致するという意味で $n(n-1)$ のほうが自然である。
+ただし、どちらも集団の関係を逆向きに使う定義であり（第\ref{sec:order-number}節の (ii)）、一方が誤りというものではない。
+
+点数が数個のときには、式~\eqref{eq:norm-relation} の係数 $1-1/n$ が推定値を大きく変える。
+最も小さい場合について、取り得る値をすべて図~\ref{fig:small-causets} と表~\ref{tab:small-causets} に示す。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{images/small_causets.pdf}
+  \caption{
+    要素数 $2$ と $3$ の因果集合（同型なものは同一視する）の Hasse 図。
+    下にある要素が過去、線は直接の関係（link）を表し、白抜きの点は孤立した要素を表す。
+    (a)(c) は反鎖、(b)(g) は全順序、(d) は関係のある二要素と孤立した一要素、
+    (e) は一つの要素の未来に二つの要素、(f) は二つの要素の未来に一つの要素がある因果集合である。
+  }
+  \label{fig:small-causets}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{
+    図~\ref{fig:small-causets} の因果集合に対する推定値。
+    $n_{\mathrm{iso}}$ は孤立した要素の数、「孤立除去後」は孤立した要素を取り除いてから推定した値（第\ref{sec:small-iso}節）。
+    「失敗」は $R=0$ のため $[1,20]$ に解がないことを表す。
+  }
+  \label{tab:small-causets}
+  \begin{tabular}{c|ccc|cc|cc|cc}
+    \hline
+    & & & & \multicolumn{2}{c|}{MM} & \multicolumn{2}{c|}{AC} & \multicolumn{2}{c}{孤立除去後} \\
+    & $n$ & $R$ & $n_{\mathrm{iso}}$
+    & $\widehat p_{\mathrm{MM}}$ & $\widehat d_{\mathrm{MM}}$
+    & $\widehat p_{\mathrm{AC}}$ & $\widehat d_{\mathrm{AC}}$
+    & $\widehat d_{\mathrm{MM}}^{\,\mathrm{iso}}$ & $\widehat d_{\mathrm{AC}}^{\,\mathrm{iso}}$ \\
+    \hline
+    (a)    & 2 & 0 & 2 & $0$   & 失敗    & $0$   & 失敗    & 失敗    & 失敗 \\
+    (b)    & 2 & 1 & 0 & $1$   & $1$     & $1/2$ & $2$     & $1$     & $2$ \\
+    (c)    & 3 & 0 & 3 & $0$   & 失敗    & $0$   & 失敗    & 失敗    & 失敗 \\
+    (d)    & 3 & 1 & 1 & $1/3$ & $2.527$ & $2/9$ & $3.035$ & $1$     & $2$ \\
+    (e)(f) & 3 & 2 & 0 & $2/3$ & $1.607$ & $4/9$ & $2.156$ & $1.607$ & $2.156$ \\
+    (g)    & 3 & 3 & 0 & $1$   & $1$     & $2/3$ & $1.607$ & $1$     & $1.607$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+関係のある二要素 (b) は、MM 次元でちょうど $1$、AC の次元でちょうど $2$ である（命題~\ref{prop:ac-range}）。
+Abajian--Carlip が「関係をもつ最小の因果集合の次元は $2$」と述べたのは AC の規格化での値である。
+(b) はどの次元の因果ダイヤモンドでも二点が関係をもてば現れるので、この値 $2$ は 2 次元の幾何を反映したものではなく、二要素の全順序に分母 $n^2$ を当てはめた結果である。
+また、全順序は MM 次元では要素数によらず $1$ であるが（1 次元の時空では異なる二点が常に比較可能であることと整合する）、
+AC の次元では $n$ 要素の全順序が $f_{\mathrm{MM}}^{-1}\bigl((n-1)/n\bigr)$ となり、同じ「一列に並んだ」構造が要素数によって異なる次元を与える。
+
+\subsection{推定失敗と孤立した要素}
+\label{sec:small-iso}
+
+\Definition{孤立した要素と失敗の扱い}{
+\label{def:treatments}
+有限因果集合 $C$ の要素が他のどの要素とも related でないとき、\textbf{孤立した要素}という。
+その個数を $n_{\mathrm{iso}}$、$C$ から孤立した要素を取り除いた部分因果集合を $C^{\circ}$、その要素数を $n^{\circ}=n-n_{\mathrm{iso}}$ と書く。
+推定量 $E$ の推定値を $\widehat d_E$、成功事象を $S_E$ とし（定義~\ref{def:estimators}。分母が $0$ のときも失敗とする）、次の三つの扱いを定める。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item \textbf{drop}：失敗した試行を平均から除く。
+  \item \textbf{zero}：失敗した試行の値を $0$ とし、$\widehat d_E^{\,\mathrm{zero}}:=\widehat d_E\mathbf 1_{S_E}$ をすべての試行について平均する。
+  \item \textbf{remove\_iso}：$C^{\circ}$ に推定量を当てはめ（$n$ を $n^{\circ}$ に置き換える）、その推定値 $\widehat d_E^{\,\mathrm{iso}}$ について、失敗した試行を除いて平均する。成功事象を $S_E^{\mathrm{iso}}$ と書く。
+\end{enumerate}
+}
+
+Abajian--Carlip の記述との対応は、「edgeless な因果集合を数えない／除く」が drop、「次元 $0$ とする」が zero、
+「孤立した点の体積を $0$ とする」を孤立した要素を $C_1$ に数えないことと読めば remove\_iso であるが、この対応は一意には決まらない。
+本論文では三つの扱いすべてを計算する（第\ref{sec:B-setup}節）。
+なお、本論文の範囲では MM と AC の失敗は $R=0$ の因果集合に限られる。
+$R\ge1$ なら $\widehat p_{\mathrm{AC}}\ge2/n^2$ であり、$f_{\mathrm{MM}}(20)\approx5.0\times10^{-8}$ なので $n\le6000$ ではこれを上回るからである。
+$k$-chain 推定量の失敗も $C_k=0$ の場合に限られる（第\ref{subsec:dim-numerics}節）。
+
+\Proposition{孤立した要素を取り除く操作の性質}{
+\label{prop:remove-iso}
+有限因果集合 $C$ について次が成り立つ。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item $k\ge2$ のとき $C_k(C^{\circ})=C_k(C)$ である。
+  \item $C^{\circ}$ が空でないことと $R\ge1$ は同値であり、そのとき $n^{\circ}\ge2$ である。
+        $n^{\circ}=2$ ならば $C^{\circ}$ は図~\ref{fig:small-causets} の (b)、$n^{\circ}=3$ ならば (e)、(f)、(g) のいずれかである。
+  \item $E$ が MM、AC、$k$-chain 推定量のとき $\widehat p_E^{\,\mathrm{iso}}\ge\widehat p_E$ である。
+        したがって $S_E\subset S_E^{\mathrm{iso}}$ であり、$S_E$ 上で $\widehat d_E^{\,\mathrm{iso}}\le\widehat d_E$ である。
+\end{enumerate}
+}
+（証明は付録~\ref{sec:app-B-theory}節に示す。）
+
+すなわち、孤立した要素を取り除くと推定値は\textbf{下がる}向きにだけ変わる。
+表~\ref{tab:small-causets} の (d) はその典型であり、AC の次元はそのままでは $3.035$、取り除くと $2$ になる。
+また、zero の平均は条件付き期待値の定義から
+\begin{equation}
+  \mathbb{E}\bigl[\widehat d_E^{\,\mathrm{zero}}\bigr]=\mathbb{P}(S_E)\,\mathbb{E}\bigl[\widehat d_E\mid S_E\bigr]
+  \label{eq:zero-drop}
+\end{equation}
+であり、drop の平均に成功確率を掛けたものにすぎない。
+成功確率が $0$ に近づけば、zero の平均は drop の平均の値によらず $0$ に近づく。
+Abajian--Carlip の「次元 $0$ とすると $d_M\approx0$」は、この意味で成功確率の小ささを反映したものと読める。
+
+\textbf{記号.}\quad
+本節の定義と命題は、Poisson sprinkling と、点数 $N$ を固定した一様独立生成のどちらにも用いる。
+期待値を設定によらず $\mathbb{E}$ と書き、平均点数が $\mu=\rho_cV$ の Poisson sprinkling では $\mathbb{E}_\mu$、
+点数 $N$ を固定した生成では $\mathbb{E}_N$ と書く
+（第\ref{sec:dim-ordering}節の $\langle\cdot\rangle$ は $\mathbb{E}_\mu$ に当たる）。
+
+\subsection{平均の定義と推定値のずれの分解}
+\label{sec:small-average}
+
+\Definition{三つの平均}{
+\label{def:three-averages}
+推定量 $E$ と扱い $\tau$ について、$\widehat p_E^{\,\tau}$ を扱い $\tau$ のもとでの比、$S_E^{\tau}$ をその成功事象とする。
+$\widehat p_E$ の分子と分母を $X_E$、$Y_E$ と書く。すなわち MM では $(2R,\,n(n-1))$、AC では $(2R,\,n^2)$、$k$-chain では $(C_k,\,(n)_k)$ である。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item \textbf{推定値の平均}：drop と remove\_iso では $d_{\mathrm{mean}}:=\mathbb{E}[\widehat d_E^{\,\tau}\mid S_E^{\tau}]$、zero では $d_{\mathrm{mean}}:=\mathbb{E}[\widehat d_E^{\,\mathrm{zero}}]$。
+  \item \textbf{選択後の比の次元}（drop、remove\_iso）：$d_{\mathrm{sel}}:=f_E^{-1}\bigl(\mathbb{E}[\widehat p_E^{\,\tau}\mid S_E^{\tau}]\bigr)$。
+  \item \textbf{集団の比の次元}：MM と $k$-chain では $d_{\mathrm{ens}}:=f_E^{-1}\bigl(\mathbb{E}[X_E]/\mathbb{E}[Y_E]\bigr)$、
+        AC では $d_{\mathrm{ens}}:=f_{\mathrm{MM}}^{-1}\bigl(2\,\mathbb{E}[R]/\mathbb{E}[n]^2\bigr)$。
+        $d_{\mathrm{ens}}$ は元の $n$ から作り、扱いによらない。
+\end{enumerate}
+}
+
+AC の $d_{\mathrm{ens}}$ は、Abajian--Carlip の式~(2.2) を導出どおり集団の平均どうしの比として用いたものである。
+$d_{\mathrm{mean}}$ は Abajian--Carlip の図や第\ref{ch:expA}章の表に示されている量に当たる。
+drop と remove\_iso では、推定値の平均と $d$ の差は
+\begin{equation}
+  d_{\mathrm{mean}}-d
+  =
+  \underbrace{\bigl(d_{\mathrm{mean}}-d_{\mathrm{sel}}\bigr)}_{\text{非線形性}}
+  +
+  \underbrace{\bigl(d_{\mathrm{sel}}-d_{\mathrm{ens}}\bigr)}_{\text{規格化・扱い・選択}}
+  +
+  \underbrace{\bigl(d_{\mathrm{ens}}-d\bigr)}_{\text{集団のレベル}}
+  \label{eq:decomp}
+\end{equation}
+と三つに分けられる。
+第 1 項は $f_E^{-1}$ の非線形性（第\ref{subsec:dim-numerics}節の (a)）、
+第 2 項は一つずつの因果集合から比を作ることによるずれ（規格化、孤立した要素の扱い、失敗を除く選択効果 (b) を合わせたもの）、
+第 3 項は順序不変量の集団そのものがその大きさで $d$ を表しているかどうかを測る。
+第\ref{subsec:small-aim}節の問いは、推定値の低下がこのうちどの項から来るかという問いに言い換えられる。
+
+\subsection{集団の比による次元復元}
+
+\Proposition{集団の比は次元を厳密に与える}{
+\label{prop:ens-exact}
+$d$ 次元 Minkowski 時空の因果ダイヤモンドを考え、$E$ は MM、AC、k3、k4 のいずれかとする。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item 平均点数 $\mu>0$ の Poisson sprinkling では $\mathbb{E}_\mu[(n)_k]=\mu^k$、$\mathbb{E}_\mu[C_k]=\chi_k(d)\,\mu^k$ である。
+        したがって、\textbf{任意の} $\mu>0$ で $d_{\mathrm{ens}}=d$ である。
+  \item 点数 $N$ を固定した場合、MM（$N\ge2$）と $k$-chain（$N\ge k$）では $d_{\mathrm{ens}}=d$、
+        AC では $d_{\mathrm{ens}}=f_{\mathrm{MM}}^{-1}\bigl((1-1/N)f_{\mathrm{MM}}(d)\bigr)>d$ である。
+\end{enumerate}
+}
+（証明は付録~\ref{sec:app-B-theory}節に示す。）
+
+(1) は命題~\ref{prop:mm-relation} と第\ref{sec:dim-kchain}節の内容を $\mu$ について一様な形で述べ直したものにすぎないが、第\ref{subsec:small-aim}節の問いに対しては重要である。
+$\mu$ が $1$ を下回るような小さい因果ダイヤモンドでも、集団の比は背景の次元を正確に与える。
+すなわち、\textbf{集団のレベルでは次元は下がらず}、式~\eqref{eq:decomp} の第 3 項は $0$ である。
+小さい因果ダイヤモンドで観測される推定値の低下は、第 1 項と第 2 項、すなわち一つずつの因果集合から推定値を作る過程から生じる。
+なお、AC の分母を $\mathbb{E}_\mu[n^2]=\mu^2+\mu$ に置き換えると比は $f_{\mathrm{MM}}(d)\mu/(\mu+1)$ となり、次元はかえって上がる。
+集団の関係を使う場合でも、何を平均してから比をとるかを明示する必要がある。
+
+\subsection{非線形性と選択効果}
+式~\eqref{eq:decomp} の第 1 項と第 2 項の符号について、一般にいえることをまとめる。
+
+\textbf{非線形性の項.}\quad
+$f_E^{-1}$ が成功時の値域で下に凸ならば、条件付き Jensen の不等式から $d_{\mathrm{mean}}\ge d_{\mathrm{sel}}$ が成り立つ（第\ref{subsec:dim-jensen}節の注意）。
+$f_E$ の凸性は格子点での数値的な確認にとどまる（同節）ので、これは証明ではないが、第 1 項は非負であると期待される。
+
+\textbf{選択効果.}\quad
+MM と $k$-chain の drop では $d_{\mathrm{sel}}\le d$ である。
+点数固定の場合は第\ref{subsec:dim-numerics}節の (b) の議論そのものであり、
+Poisson の場合も、各 $n\ge k$ で $\mathbb{E}_\mu[\widehat p_E\mid n]=f_E(d)$ なので、事象 $\{n\ge k\}$ で条件づければ同じ議論が使える（$n<k$ の試行は失敗に含まれる）。
+AC と remove\_iso にはこのような一般的な符号の結果はない。
+AC の規格化は比を小さくして次元を上げる向きに（式~\eqref{eq:norm-relation}）、孤立した要素の除去は比を大きくして次元を下げる向きに（命題~\ref{prop:remove-iso}）働き、その大きさは点の数と次元に依存する。
+
+\subsection{体積・密度・平均要素数の関係}
+\label{sec:small-scaling}
+Abajian--Carlip は「小さい体積」での次元を調べたが、その体積は点の数を単位として測られている。
+因果ダイヤモンドの体積は固有時間 $T$ で $V=\zeta_dT^d$ と決まるので（第\ref{sec:dim-general}節）、平均要素数は $\mu=\rho_cV=\rho_c\zeta_dT^d$ である。
+平坦な時空では、$T$ と $\rho_c$ は別々には意味をもたず、$\mu$ だけが因果集合の分布を決める。
+
+\Proposition{因果集合の分布は $d$ と $\mu$ だけで決まる}{
+\label{prop:lambda-only}
+$d$ 次元 Minkowski 時空の体積 $V$ の因果ダイヤモンドに密度 $\rho_c$ の Poisson sprinkling を行って得られる因果集合の分布（同型な因果集合を同一視したもの）は、
+$d$ と $\mu=\rho_cV$ だけで決まり、因果ダイヤモンドの位置・向き・大きさと $\rho_c$ には個別には依存しない。
+点数 $N$ を固定した一様独立生成では、分布は $d$ と $N$ だけで決まる。
+}
+（証明は付録~\ref{sec:app-B-theory}節に示す。）
+
+したがって Poisson sprinkling では、$n$、$R$、$C_k$、$n_{\mathrm{iso}}$ と、それらから作る推定値 $\widehat d_E^{\,\tau}$、三つの平均、失敗率はすべて $d$ と $\mu$ だけの関数であり、
+$\rho_c$ を固定して因果ダイヤモンドを小さくすることと、因果ダイヤモンドを固定して $\rho_c$ を下げることは同じ分布を与える。
+さらに、Poisson sprinkling の点のうち部分領域に入るものは、その部分領域上の同じ密度の Poisson sprinkling に従うので（第\ref{sec:sprinkling}節。制限定理、Last--Penrose~\cite{LastPenrose}, 定理~5.2）、
+点の配置と独立に選んだ体積 $V'$ の部分ダイヤモンドの因果集合は、$\mu'=\rho_cV'$ で直接 sprinkling した因果集合と同じ分布に従う。
+各大きさでの平均や標準偏差を比べる限り、Abajian--Carlip の入れ子の部分ダイヤモンドによる方法と、平均点数 $\mu$ を変えて直接 sprinkling する方法は同じ量を与え、異なるのは大きさの異なる結果どうしの相関だけである。
+ただし、部分ダイヤモンドの端点を sprinkling された要素から選ぶなど、選び方が点の配置に依存する場合はこの議論は使えない。
+Abajian--Carlip は部分ダイヤモンドを「背景時空の中で」とったと述べているが、端点の選び方の詳細は記述していない。
+なお、点数 $N$ を固定した一様独立生成は Poisson sprinkling を $n=N$ で条件づけたものであり、点はすべて一つの小さい因果ダイヤモンドの中にある。
+これは Abajian--Carlip が避けた「大きい因果集合から決まった個数の要素を選ぶ」方法とは異なる。
+
+この結果から、平坦な時空では、推定値が下がり始める「体積」は点の数 $\mu$ としてしか意味をもたない。
+Abajian--Carlip の $V\approx8,16,22$ 点は、その次元で推定値が背景の次元を安定に再現するのに必要な点の数を表している、と読める（これは解釈であり、本論文では下がり始める尺度を定量的には導いていない）。
+本節の命題は、平坦な時空では「短い距離」と「少ない点」が区別できないことを述べるものであり、どちらの物理的解釈が正しいかを決めるものではない。
+
+\subsection{短距離極限における推定次元}
+\label{sec:small-limit}
+最後に、因果ダイヤモンドを限りなく小さくした極限での推定値の平均を求める。
+これは Abajian--Carlip が最小値として報告した値の由来を明らかにする。
+
+\Proposition{小さい極限での推定値}{
+\label{prop:small-limit}
+$d\ge2$ とし、$d$ 次元 Minkowski 時空の因果ダイヤモンドに平均点数 $\mu$ の Poisson sprinkling を行う。
+$\mu\to0$ の極限で、推定値の平均 $d_{\mathrm{mean}}$ は表~\ref{tab:small-limit} の値に収束する。
+drop と remove\_iso では $d_{\mathrm{sel}}$ も同じ値に収束する。
+また k3、k4 の成功確率は $\mathbb{P}_\mu(S_E)\le\mu^k/k!$ を満たす。
+}
+
+\begin{table}[htbp]
+  \centering
+  \caption{$\mu\to0$ での推定値の平均（命題~\ref{prop:small-limit}）。
+  いずれも背景の次元 $d$ によらない。drop と remove\_iso は成功した試行に条件づけた平均である。}
+  \label{tab:small-limit}
+  \begin{tabular}{l|ccc}
+    \hline
+    推定量 & drop & zero & remove\_iso \\
+    \hline
+    MM & $1$ & $0$ & $1$ \\
+    AC & $2$ & $0$ & $2$ \\
+    k3、k4 & $1$ & $0$ & $1$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+（証明は付録~\ref{sec:app-B-theory}節に示す。）
+
+この命題は、Abajian--Carlip が「関係をもつ最小の因果集合の次元は $2$」から説明した最小値 $\approx2$ を、極限として述べ直したものである。
+重要なのは、極限値が背景の次元 $d$ にも因果ダイヤモンドの幾何にもよらず、(b) という一つの因果集合に推定量を当てはめた値だけで決まることである。
+「最小値が $2$ になる」のは AC の規格化と、drop または remove\_iso の扱いを選んだときに限られ、MM や $k$-chain では $1$、zero では $0$ に向かう。
+
+有限の $\mu$ での値は、$n\ge3$ の因果集合の寄与で決まる。
+表~\ref{tab:small-causets} によれば、AC で drop の扱いでは (d) の値 $3.035$ が平均を引き上げるのに対し、
+remove\_iso では (d) は (b) と同じ $2$ になり、残る (e)(f)、(g) の値 $2.156$、$1.607$ も $2$ に近い。
+したがって、有限の小さい $\mu$ では、remove\_iso の平均は $2$ の近くにとどまり、drop の平均はそれより大きいと予想される。
+また k3、k4 は、小さい因果ダイヤモンドではほとんど常に失敗し、成功した試行の平均はごくまれな全順序だけから計算される。
+これらを第\ref{sec:B-results}節で数値的に確かめる。
+
+
+% =====================================================================
+\section{余剰次元と円柱時空の実効次元}
+\label{sec:cyl-theory}
+% =====================================================================
+本節では、空間方向の一つを円周にコンパクト化した平坦な時空
+$\mathbb{R}^{1,d-2}\times S^1$ を考える。本論文ではこれを\textbf{円柱時空}と呼ぶ。
+この時空は局所的には Minkowski 時空と同じであるが、円周の長さより大きい尺度では
+次元が一つ少ない時空のように見えると期待される。
+前節までは背景の次元がどの尺度でも $d$ である場合を考えたが、
+本節では、尺度によって見える次元が変わると期待される背景を考える。
+
+本節の内容と文献の関係は次のとおりである。
+余剰次元とコンパクト化の考え方は Bogaardt~\cite{Bogaardt}（\S~1.2）に基づく。
+コンパクト化した時空に次元推定量を適用することは、
+Meyer~\cite{Meyer}（pp.~62--65）が $1+1$ 次元の円柱について数値的に調べており、
+Dou~\cite{Dou}（\S~1.3.2、p.~23）と Bogaardt~\cite{Bogaardt}（\S~3.2）がこれを紹介している。
+以下で箱の題に付した文献は、対応する記述がある箇所を示す。
+これらの文献の記述は言葉による説明か数値的な結果であり、
+命題の形と証明は、一般の次元 $d$ の因果ダイヤモンドについて本論文で与えた。
+題に文献のない箱は、本論文で定めたものである。
+証明はいずれも初等的であり、現象そのものは上の文献で知られているので、新規性としては主張しない。
+証明は付録~\ref{sec:app-C-theory}節にまとめる。
+
+% =====================================================================
+\subsection{余剰次元とコンパクト化}
+\label{sec:cyl-kk}
+% =====================================================================
+
+私たちが観測する時空は 4 次元であるが、
+時空が実際にはそれより多くの次元をもつという考えがある。
+その出発点が Kaluza--Klein 理論である~\cite{Bogaardt}（\S~1.2）。
+Kaluza は、物質のない 5 次元時空の一般相対論に、
+4 次元の重力と電磁場（およびスカラー場）が含まれることを見出した。
+ただし、5 番目の次元が観測されないことを説明するために、
+物理量が 5 番目の座標に依存しないという条件を仮定として課す必要があった。
+Klein は、5 番目の次元が小さな円周に丸まっている（\textbf{コンパクト化}されている）と考えれば、
+この条件が自然に得られることを示した。
+5 番目の座標 $x^5$ が半径 $r$ の円周をなすとすると、
+場 $\psi$ は $x^5$ について周期 $2\pi r$ の周期関数であり、
+\[
+  \psi(x^0,\dots,x^3,x^5)=\sum_{n=-\infty}^{\infty}\psi_n(x^0,\dots,x^3)\,e^{\,i n x^5/r}
+\]
+と Fourier 展開できる。
+$n\neq0$ の成分は $x^5$ 方向に $|n|/r$ 程度の運動量をもつ。
+$r$ が非常に小さければ、この運動量は非常に大きく、低いエネルギーの実験では励起されない。
+このとき観測にかかるのは $x^5$ に依存しない $n=0$ の成分だけであり、時空は 4 次元に見える。
+すなわち、\textbf{観測される次元は、観測するスケールによって変わる}。
+円周の長さより十分小さいスケールでは時空は本来の次元をもつように見え、
+十分大きいスケールでは次元が一つ少なく見える。
+
+上の説明は、時空の上の場の振る舞いにもとづいている。
+一方、因果集合にあるのは要素の間の順序だけである。
+そこで、コンパクト化した次元をもつ時空に sprinkling して得た因果集合に
+第\ref{sec:dim-estimators}節の次元推定量を適用すると、どのような次元が得られるかが問題になる。
+Meyer~\cite{Meyer}（pp.~62--65）は、2 次元 Minkowski 時空の帯状の領域
+$0\le x\le c$、$0\le t\le T$ の両側の辺を同一視した円柱（$c=1$、$T=10$）に 1000 点を生成し、
+因果集合の各区間について relation 数から次元を求めた。
+その結果、小さい区間では 2 次元 Minkowski 時空の場合と区別がつかず、
+区間が大きくなると推定される次元が下がっていくことを見出した。
+Dou~\cite{Dou}（\S~1.3.2、p.~23）はこの例を、粗視化によって次元の低下が起こる例として紹介している。
+Bogaardt~\cite{Bogaardt}（\S~3.2）は 5 次元の Kaluza--Klein 時空について、
+ダイヤモンドが円周より小さければ次元は 5 と推定され、
+円周よりずっと大きければ 4 に収束すると期待される、と述べている。
+
+本論文では、この問題を次の範囲に限って調べる。
+時空は平坦で、円周の長さ $L$ はどこでも同じとする。
+Kaluza--Klein 理論で 5 次元の計量から現れるゲージ場とスカラー場~\cite{Bogaardt}（\S~2）は扱わない。
+コンパクト化する方向は一つとし、全体の次元は $d=2,3,4$ とする。
+また、Meyer は一つの大きな因果集合の部分区間を調べたが、
+本論文では実験 A と同じく因果ダイヤモンド全体に点を生成し、
+ダイヤモンドの大きさと円周の長さの比を変える。
+
+
+% =====================================================================
+\subsection{円柱時空とその因果関係}
+\label{sec:cyl-causal}
+% =====================================================================
+
+$d\ge2$ とし、$d$ 次元 Minkowski 時空 $\mathbb{M}^d$ の座標を
+$(t,x^1,\mathbf{x}_\perp)$、$\mathbf{x}_\perp=(x^2,\dots,x^{d-1})\in\mathbb{R}^{d-2}$ と書く。
+$x^1$ がコンパクト化する方向である（$d=2$ のとき $\mathbf{x}_\perp$ は現れない）。
+$x^1$ 方向の単位ベクトルを $e_1$ と書く。
+
+\Definition{円柱時空
+(Bogaardt~\cite{Bogaardt}, \S~2.3 図~1(a), p.~8；Meyer~\cite{Meyer}, p.~62)}{
+\label{def:cylinder}
+$L>0$ とする。$\mathbb{M}^d$ の二点 $\tilde x,\tilde y$ に対し、
+\[
+  \tilde x\sim\tilde y
+  \quad\Longleftrightarrow\quad
+  \tilde y=\tilde x+nL\,e_1 \ \text{ となる整数 $n$ が存在する}
+\]
+によって同値関係を定める。
+商空間 $\mathcal{M}^d_L:=\mathbb{M}^d/\!\sim$ に、
+自然な射影 $\mathrm{pr}:\mathbb{M}^d\to\mathcal{M}^d_L$ が局所的に等長となる計量と時間向きを入れたものを、
+周長 $L$ の\textbf{円柱時空}という。
+$\mathbb{M}^d$ を $\mathcal{M}^d_L$ の\textbf{被覆空間}、
+$\mathrm{pr}(\tilde x)=x$ を満たす点 $\tilde x$ を $x$ の\textbf{持ち上げ}という。
+}
+
+$\mathcal{M}^d_L$ は、$x^1$ 座標が $L$ だけ異なる点を同じ点とみなした空間であり、
+位相的には $\mathbb{R}^{1,d-2}\times S^1$ である。
+平行移動 $\tilde x\mapsto\tilde x+nL\,e_1$ は Minkowski 計量と時間向きを保つので、計量は矛盾なく定まる。
+したがって円柱時空は\textbf{局所的には Minkowski 時空と区別できない}。
+違いは「$x^1$ 方向にまっすぐ進むと元の点に戻る」という大域的な性質だけにある。
+一点 $x$ の持ち上げは $\tilde x+nL\,e_1$（$n\in\mathbb{Z}$）で尽くされる。
+持ち上げを一つに決めるときは、\textbf{基本領域}
+\[
+  F_L:=\Bigl\{(t,x^1,\mathbf{x}_\perp)\in\mathbb{M}^d \ :\ -\tfrac L2<x^1\le\tfrac L2\Bigr\}
+\]
+の中の持ち上げを選ぶ。
+また、同一視は時間座標 $t$ を変えないので、$t$ は $\mathcal{M}^d_L$ 上の関数として定まり、
+未来向き因果曲線に沿って狭義に増加する。
+よって円柱時空に閉じた因果曲線は存在せず、因果的先行関係 $\prec$ は半順序である。
+
+次に、座標から因果関係を判定する規則を導く。
+以下では時間的先行関係 $\ll$ を用いる
+（光的に離れた組は体積 0 なので、$\prec$ を用いても結果は変わらない）。
+Minkowski 時空 $\mathbb{M}^d$ では、座標の差を $\Delta t:=t_y-t_x$ などと書くと
+\begin{equation}
+  \tilde x\ll\tilde y
+  \quad\Longleftrightarrow\quad
+  \Delta t>0 \ \text{ かつ }\ (\Delta t)^2>(\Delta x^1)^2+|\Delta\mathbf{x}_\perp|^2
+  \label{eq:mink-chrono}
+\end{equation}
+である。
+
+\Proposition{円柱時空の因果関係
+(Bogaardt~\cite{Bogaardt}, \S~3.7, pp.~15--16)}{
+\label{prop:cyl-causal}
+$x,y\in\mathcal{M}^d_L$ とし、$\tilde x,\tilde y$ をそれぞれの持ち上げとする。
+このとき次の三つは同値である。
+\begin{enumerate}
+  \item[(i)] 円柱時空で $x\ll y$ である。
+  \item[(ii)] ある整数 $n$ が存在して、Minkowski 時空で $\tilde x\ll\tilde y+nL\,e_1$ である。
+  \item[(iii)] $\Delta t>0$ かつ
+  \begin{equation}
+    (\Delta t)^2>\delta_L(\Delta x^1)^2+|\Delta\mathbf{x}_\perp|^2,
+    \qquad
+    \delta_L(a):=\min_{n\in\mathbb{Z}}|a+nL|
+    \label{eq:cyl-causal}
+  \end{equation}
+  が成り立つ。
+\end{enumerate}
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+$\delta_L(\Delta x^1)$ は、円周に沿って測った二点の $x^1$ 方向の最短距離であり、$0\le\delta_L\le L/2$ を満たす。
+(iii) は、\textbf{Minkowski 時空の判定式 \eqref{eq:mink-chrono} で、
+$x^1$ 方向の差を円周上の最短距離に置き換えればよい}ことを意味する（図~\ref{fig:cylinder_causal}）。
+持ち上げを取り替えても $\Delta x^1$ は $L$ の整数倍しか変わらないので、
+(iii) は持ち上げの選び方によらない。
+数値実験では $\delta_L(a)=|a-L\,\mathrm{round}(a/L)|$ として計算する
+（$\mathrm{round}$ は最も近い整数への丸め）。
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/cylinder_causal.pdf}{%
+    \includegraphics[width=0.55\textwidth]{images/cylinder_causal.pdf}%
+  }{%
+    \fbox{\parbox{0.55\textwidth}{\centering 円柱時空での因果関係を示す図}}%
+  }
+  \caption{
+    円柱時空（$d=2$、横軸は $x^1$）における点 $p$ の因果的未来 $J^+(p)$。
+    両端の直線 $x^1=\pm L/2$ は同一視される。
+    青の領域は円周を回らない経路で到達できる点、
+    橙の領域は円周を回る経路でのみ到達できる点を表す。
+    点 $y$ は $|\Delta x^1|>\Delta t$ であるが、
+    $\delta_L(\Delta x^1)=L-|\Delta x^1|<\Delta t$ を満たすので $p\ll y$ である。
+  }
+  \label{fig:cylinder_causal}
+\end{figure}
+
+次に、この判定規則で定まる関係が順序になることを示す。
+これは、円柱時空に取った点の集まりが因果集合になること、
+したがって $C_k$ の数え上げ（第\ref{ch:expA}章の命題~\ref{prop:Ck-matrix}）が円柱時空の点にもそのまま使えることの根拠である。
+
+\Proposition{円柱時空の時間的先行関係の順序性}{
+\label{prop:cyl-order}
+円柱時空 $\mathcal{M}^d_L$ の三点 $x,y,z$ について、次が成り立つ。
+\begin{enumerate}
+  \item[(1)] $x\ll x$ は成り立たない。
+  \item[(2)] $x\ll y$ ならば $y\ll x$ は成り立たない。
+  \item[(3)] $x\ll y$ かつ $y\ll z$ ならば $x\ll z$ である。
+\end{enumerate}
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+この命題から、円柱時空に取った有限個の相異なる点は、$\ll$ を順序として因果集合になる
+（局所有限性は有限集合では自明である）。
+点の集合につける因果集合の順序 $\prec$（第\ref{ch:causet}章）は $x\prec y:\Longleftrightarrow x\ll y$ で定める。
+
+
+% =====================================================================
+\subsection{因果ダイヤモンドとパラメータ \texorpdfstring{$\lambda$}{lambda}}
+\label{sec:cyl-diamond}
+% =====================================================================
+
+Minkowski 時空の場合と同じく、$T>0$ に対して
+$\tilde p:=(-T/2,0,\mathbf{0})$、$\tilde q:=(T/2,0,\mathbf{0})$ とおき、
+$p:=\mathrm{pr}(\tilde p)$、$q:=\mathrm{pr}(\tilde q)$ とする。
+$p$ から $q$ までの固有時間は $T$ である。
+
+\Definition{円柱時空の因果ダイヤモンドとパラメータ $\lambda$}{
+\label{def:cyl-diamond}
+円柱時空 $\mathcal{M}^d_L$ において、定義~\ref{def:causal-diamond} に従って
+\[
+  A^{L}_{d}[p,q]:=I^+(p)\cap I^-(q)=\{\,x\in\mathcal{M}^d_L \ :\ p\ll x\ll q\,\}
+\]
+と定め、これを円柱時空の\textbf{因果ダイヤモンド}という。
+Minkowski 時空の因果ダイヤモンドは、これまでどおり $A_d[\tilde p,\tilde q]$ と書く。
+また、固有時間 $T$ と円周の長さ $L$ の比
+\[
+  \lambda:=\frac TL
+\]
+を、円柱時空の因果ダイヤモンドを特徴づけるパラメータとして用いる。
+$L=\infty$（Minkowski 時空）を $\lambda=0$ と約束する。
+}
+
+\Proposition{因果ダイヤモンドの座標表示と体積}{
+\label{prop:cyl-diamond-coord}
+基本領域 $F_L$ の中の持ち上げを用いると、$A^{L}_{d}[p,q]=\mathrm{pr}(D_L)$、
+\begin{equation}
+  D_L:=\Bigl\{(t,x^1,\mathbf{x}_\perp)\in F_L \ :\
+  \sqrt{(x^1)^2+|\mathbf{x}_\perp|^2}<\tfrac T2-|t|\Bigr\}
+  =A_d[\tilde p,\tilde q]\cap F_L
+  \label{eq:cyl-diamond}
+\end{equation}
+が成り立つ。その体積 $V_d(T,L)$ は
+\begin{equation}
+  \begin{aligned}
+  V_d(T,L)&=2\int_0^{T/2}S_d(\rho,L)\,d\rho,\\
+  S_d(\rho,L)&:=\omega_{d-2}\int_{-m}^{m}\bigl(\rho^2-s^2\bigr)^{\frac{d-2}{2}}ds,
+  \qquad m:=\min\Bigl(\rho,\frac L2\Bigr)
+  \end{aligned}
+  \label{eq:cyl-volume}
+\end{equation}
+で与えられる。ここで $\omega_{k}:=\pi^{k/2}/\Gamma(k/2+1)$ は $k$ 次元単位球の体積である（$\omega_0=1$）。
+特に、$T\le L$ のとき $V_d(T,L)$ は Minkowski 時空の因果ダイヤモンドの体積に等しい。
+また $d=2$、$T\ge L$ のとき $V_2(T,L)=TL-L^2/2$ である。
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+すなわち、円柱時空の因果ダイヤモンドは、Minkowski 時空の因果ダイヤモンドを
+基本領域 $|x^1|\le L/2$ で切り取ったもので表される（図~\ref{fig:cylinder_diamond_lambda}）。
+切り口 $x^1=\pm L/2$ は互いに同一視されるので、円柱時空としては境界ではない。
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/cylinder_diamond_lambda.pdf}{%
+    \includegraphics[width=\textwidth]{images/cylinder_diamond_lambda.pdf}%
+  }{%
+    \fbox{\parbox{0.9\textwidth}{\centering 円柱ダイヤと $\lambda=T/L$ の関係を示す図}}%
+  }
+  \caption{
+    円柱時空の因果ダイヤモンドと $\lambda=T/L$ の関係（$d=2$、横軸は $x^1$）。
+    灰色の帯は基本領域 $F_L$、
+    青の点線は Minkowski 時空の因果ダイヤモンド $A_2[\tilde p,\tilde q]$、
+    橙の領域は $D_L$ を表す。
+    $\lambda\le 1$ では $D_L$ は $A_2[\tilde p,\tilde q]$ に一致し、
+    $\lambda>1$ では幅 $L$ で切り取られる。
+  }
+  \label{fig:cylinder_diamond_lambda}
+\end{figure}
+
+円柱時空の因果ダイヤモンドは二つの長さ $T$ と $L$ をもつが、
+因果集合の順序に関する量は、その比 $\lambda$ だけで決まる。
+
+\Proposition{スケール不変性}{
+\label{prop:cyl-scaling}
+$c>0$ とする。
+$\mathcal{M}^d_L$ の因果ダイヤモンド（固有時間 $T$）と
+$\mathcal{M}^d_{cL}$ の因果ダイヤモンド（固有時間 $cT$）に、
+それぞれ $N$ 個の点を一様独立に生成して得られる因果集合は、
+順序集合として同じ確率分布に従う。
+したがって、順序と要素数だけで決まる量の分布は、$d$、$N$、$\lambda$ だけに依存する。
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+この命題により、第\ref{ch:expC}章の数値実験では $T=1$ に固定し、$L=1/\lambda$ として $\lambda$ だけを動かす。
+$\lambda$ が小さいことは円周に比べて小さなスケールで見ることに、
+$\lambda$ が大きいことは大きなスケールで見ることに対応する。
+また、$N$ 個の点を生成したとき、
+\begin{equation}
+  \ell:=\Bigl(\frac{V_d(T,L)}{N}\Bigr)^{1/d}
+  \label{eq:cyl-ell}
+\end{equation}
+は点の間隔の目安を与え、比 $L/\ell$ は円周に沿っておよそ何個の点が並ぶかを表す。
+
+
+% =====================================================================
+\subsection{\texorpdfstring{$\lambda\le1$}{lambda<=1} の場合：Minkowski 時空との一致}
+\label{sec:cyl-small}
+% =====================================================================
+
+因果ダイヤモンドが円周より小さいとき、コンパクト化の影響は見えないと期待される。
+Meyer~\cite{Meyer}（p.~62）は $1+1$ 次元の円柱について、
+高さが円周以下の区間は Minkowski 時空の区間と同一であると述べている。
+次の定理は、これを一般の $d$ の因果ダイヤモンドについて証明の形にしたものである。
+
+\Theorem{$\lambda\le1$ での Minkowski 時空との一致
+(Meyer~\cite{Meyer}, p.~62；Bogaardt~\cite{Bogaardt}, \S~3.2, p.~10)}{
+\label{thm:cyl-small}
+$T\le L$、すなわち $\lambda\le1$ とする。このとき次が成り立つ。
+\begin{enumerate}
+  \item[(1)] 射影 $\mathrm{pr}$ を $A_d[\tilde p,\tilde q]$ に制限したものは、
+        円柱時空の因果ダイヤモンド $A^L_d[p,q]$ への全単射であり、体積を保つ。
+  \item[(2)] $\tilde x,\tilde y\in A_d[\tilde p,\tilde q]$ に対して、
+        $\mathrm{pr}(\tilde x)\ll\mathrm{pr}(\tilde y)$（円柱時空）と
+        $\tilde x\ll\tilde y$（Minkowski 時空）は同値である。
+\end{enumerate}
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+証明の要点は次のとおりである。
+円周を一周する経路で信号が届くには、$x^1$ 方向に少なくとも $L-|\Delta x^1|$ だけ進まなければならない。
+$T\le L$ のとき、これは $|\Delta t|$ より大きいので、光でも間に合わない。
+図~\ref{fig:cylinder_diamond_lambda} では、菱形の横幅 $T$ が基本領域の幅 $L$ を超えないことに対応する。
+
+\Corollary{$\lambda\le1$ では因果集合の分布が等しい}{
+\label{cor:cyl-small}
+$\lambda\le1$ とする。
+$A^L_d[p,q]$ に $N$ 個の点を一様独立に生成して得られる因果集合は、
+$A_d[\tilde p,\tilde q]$ に $N$ 個の点を一様独立に生成して得られる因果集合と、
+順序集合として同じ確率分布に従う。
+特に、$\hat p_E$ と $\hat d_E$ の分布は Minkowski 時空の場合と同じであり、
+$E[\hat p_E]=f_E(d)$ が成り立つ。
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+第\ref{sec:C-results}節では、この結果を実装の検証に用いる。
+
+
+% =====================================================================
+\subsection{\texorpdfstring{$\lambda>1$}{lambda>1} の場合と
+         \texorpdfstring{$\lambda\to\infty$}{lambda->infinity} の極限}
+\label{sec:cyl-large}
+% =====================================================================
+
+$\lambda>1$ になると、$D_L$ は菱形の左右を $|x^1|=L/2$ で切り落とした形になり
+（図~\ref{fig:cylinder_diamond_lambda}）、
+さらに命題~\ref{prop:cyl-causal} の (ii) で $n\neq0$ の像が未来光円錐に入る場合が現れる。
+すなわち、基本領域の座標で見ると空間的に離れている二点が、
+円周を回る経路によって因果的につながる（図~\ref{fig:cylinder_causal}）。
+このため related な組の割合が増える。
+$f_E$ は単調減少なので（命題~\ref{prop:fE-monotone}）、推定される次元は $d$ より小さくなると期待される。
+$\lambda$ がさらに大きくなると、$\delta_L\le L/2$ は $T$ に比べて無視できるほど小さくなり、
+二点の因果関係はほぼ $\Delta t$ と $\Delta\mathbf{x}_\perp$ だけで決まる。
+これは $d-1$ 次元 Minkowski 時空の因果関係である。
+次の定理は、この直観が極限で正確に成り立つことを述べる。
+
+$A^L_d[p,q]$ に一様独立に取った $k$ 個の点 $X_1,\dots,X_k$ が、この順に chain をなす確率を
+\begin{equation}
+  \pi_k(d,\lambda):=P\bigl(X_1\ll X_2\ll\dots\ll X_k\bigr)
+  \label{eq:cyl-pik}
+\end{equation}
+と書く。命題~\ref{prop:cyl-scaling} により、これは $d$ と $\lambda$ だけで決まる。
+Minkowski 時空では $\pi_k=\chi_k(d)$ であった（第\ref{sec:dim-kchain}節）。
+
+\Theorem{$\lambda\to\infty$ の極限
+(Meyer~\cite{Meyer}, pp.~62--65；Bogaardt~\cite{Bogaardt}, \S~3.2, p.~10；Dou~\cite{Dou}, \S~1.3.2, p.~23)}{
+\label{thm:cyl-limit}
+$d\ge2$、$k\ge2$ とする。このとき
+\[
+  \lim_{\lambda\to\infty}\pi_k(d,\lambda)=\chi_k(d-1)
+\]
+が成り立つ。ただし $d=2$ のとき、右辺は $\chi_k(1)=1/k!$ である。
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+この定理が与えるのは極限の値だけである。
+有限の $\lambda$ で $\pi_k(d,\lambda)$ がどのような値をとるか、
+$\chi_k(d-1)$ にどの程度の速さで近づくかは、定理からは分からない。
+これらは第\ref{sec:C-results}節で数値的に調べる。
+また、円柱時空はどの $\lambda$ でも $d$ 次元の多様体である。
+定理が述べているのは、chain の現れる確率が $d-1$ 次元 Minkowski 時空の値に近づくことであり、
+時空の次元が変わることではない。
+
+
+% =====================================================================
+\subsection{実効次元の定義}
+\label{sec:cyl-deff}
+% =====================================================================
+
+第\ref{sec:order-number}節で述べたとおり、次元推定量 $\hat d_E=f_E^{-1}(\hat p_E)$ は、
+因果集合の作り方によらず、順序と要素数だけから定まる。そこで、これを円柱時空への sprinkling にも適用する。
+
+\Proposition{円柱時空における $\hat p_E$ の期待値}{
+\label{prop:cyl-expectation}
+$N\ge k$ とする。
+$A^L_d[p,q]$ に $N$ 個の点を一様独立に生成して得られる因果集合について、
+$E[C_k]=(N)_k\,\pi_k(d,\lambda)$ が成り立つ。したがって
+\[
+  E[\hat p_k]=\pi_k(d,\lambda),\qquad E[\hat p_{\rm MM}]=2\,\pi_2(d,\lambda)
+\]
+であり、これらは $N$ に依存しない。
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+Dou~\cite{Dou}（\S~1.3.2、p.~23）は、円柱で推定される次元が区間の大きさとともに変わることから、
+スケールに依存する次元が因果集合の枠組みで定義できる量になると述べている。
+本論文では、これを推定量の期待値を用いて次のように定義する。
+
+\Definition{実効次元}{
+\label{def:deff}
+推定量 $E\in\{\mathrm{MM},\mathrm{k3},\mathrm{k4}\}$ に対して
+\[
+  p_{\rm MM}(\lambda):=2\,\pi_2(d,\lambda),\qquad
+  p_{k}(\lambda):=\pi_k(d,\lambda)\quad(k=3,4)
+\]
+と書く。方程式 $f_E(u)=p_E(\lambda)$ の $u\ge1$ における解
+\begin{equation}
+  d^{(E)}_{\rm eff}(\lambda):=f_E^{-1}\bigl(p_E(\lambda)\bigr)
+  \label{eq:deff}
+\end{equation}
+を、推定量 $E$ による円柱時空の\textbf{実効次元}という。
+}
+
+この解はただ一つ存在する。
+$p_E(\lambda)$ は $\hat p_E$ の期待値であるから、命題~\ref{prop:phat-range} より $f_E(1)$ 以下であり、
+$k$ 点が chain をなす確率は正なので $p_E(\lambda)>0$ である。
+よって命題~\ref{prop:fE-monotone} から従う。
+数値計算では、第\ref{subsec:dim-numerics}節と同じく区間 $[1,20]$ で解く。
+
+$d^{(E)}_{\rm eff}(\lambda)$ は、円柱時空における $\hat p_E$ の期待値が、
+何次元の Minkowski 時空における期待値と等しいかを表す。
+推定値の平均 $E[\hat d_E]$ ではなく期待値 $p_E(\lambda)$ の逆像として定義したのは、
+$p_E(\lambda)$ が $N$ によらないからである（命題~\ref{prop:cyl-expectation}）。
+一方、$E[\hat d_E]$ は第\ref{sec:dim-bias}節で述べたとおり $N$ に依存するバイアスを含み、
+推定の失敗が起こり得る場合には定義もできない。
+この定義により、\textbf{コンパクト化による次元の変化}（$d^{(E)}_{\rm eff}(\lambda)$ と $d$ の差）と、
+\textbf{有限の $N$ による統計的なずれ}（$\hat d_E$ と $d^{(E)}_{\rm eff}(\lambda)$ の差）を分けて扱える。
+
+\Corollary{実効次元の両極限}{
+\label{cor:deff-limits}
+$E\in\{\mathrm{MM},\mathrm{k3},\mathrm{k4}\}$ とする。
+\begin{enumerate}
+  \item[(1)] $\lambda\le1$ ならば $d^{(E)}_{\rm eff}(\lambda)=d$ である。
+  \item[(2)] $\displaystyle\lim_{\lambda\to\infty}d^{(E)}_{\rm eff}(\lambda)=d-1$ である。
+\end{enumerate}
+}
+
+（証明は付録~\ref{sec:app-C-theory}節に示す。）
+
+\begin{RemarkBox}
+\textbf{実効次元について注意すべき点}
+\begin{enumerate}
+  \item \textbf{推定量ごとに異なる.}\quad
+        $1<\lambda<\infty$ では、円柱時空への sprinkling は、
+        どの次元の Minkowski 時空への sprinkling とも同じ分布に従うとは限らない。
+        このため $d^{(\rm MM)}_{\rm eff}$、$d^{(\rm k3)}_{\rm eff}$、$d^{(\rm k4)}_{\rm eff}$ は互いに異なり得る。
+        実効次元や、それが変化する $\lambda$ の位置は、推定量を指定して述べる必要がある。
+  \item \textbf{未証明の事項.}\quad
+        $1<\lambda<\infty$ で $d^{(E)}_{\rm eff}(\lambda)$ が $\lambda$ について単調に減少することは、証明していない。
+\end{enumerate}
+\end{RemarkBox}
+
+$1<\lambda<\infty$ における $d^{(E)}_{\rm eff}(\lambda)$ の値と、
+有限の $N$ における $\hat d_E$ のバイアス・標準偏差・失敗率は、第\ref{ch:expC}章で数値的に調べる。
+
+
+% =====================================================================
+\section{次元の定義を比べる観点}
+\label{sec:dim-criteria}
+% =====================================================================
+
+前節までに、同じ順序関係と要素数から、異なる次元の定義が作れることを見た。
+どの定義も、滑らかな時空に点を十分多くまいた極限では同じ値を与えるように作られている。
+しかし、有限の因果集合では値が異なり得る。
+どの定義を用いるのがよいかを、一つの基準だけで決めることはできない。
+そこで本論文では、次の五つの観点から推定量を比べる。
+
+\begin{enumerate}[label=(\Roman*),leftmargin=2.8em]
+  \item \textbf{復元}：点が十分多いとき、背景の次元 $d$ を与えるか。
+  \item \textbf{規格化}：比の期待値が、点数によらず $f_E(d)$ に一致するか。
+  \item \textbf{端の値}：全順序、すなわち 1 次元の時空と同じ順序をもつ因果集合に、次元 $1$ を与えるか。
+  \item \textbf{定義域}：点が少なくても、値が定まりやすいか。
+  \item \textbf{大域的な構造への応答}：余剰次元を丸めた時空で、大きい尺度では次元が一つ少なく見えるという直観と合うか。
+\end{enumerate}
+
+(IV) については、前節までの結果から次のことが言える。
+$k\ge3$ のとき、$C_k\ge1$ ならば $k$-chain に含まれる二要素が related なので $R\ge1$ である。
+逆に、$R\ge1$ であっても $C_k\ge1$ とは限らない（たとえば図~\ref{fig:small-causets} の (b)）。
+したがって、数学的な定義の範囲では、
+\textbf{$k$-chain 推定量が値を与える因果集合では、MM 推定量も必ず値を与える}（命題~\ref{prop:phat-range}）が、逆は成り立たない。
+
+理論から言えることと、数値実験で調べることを、表~\ref{tab:criteria} に整理する。
+
+\begin{table}[htbp]
+  \centering
+  \caption{次元の定義を比べる五つの観点と、理論から言えること。}
+  \label{tab:criteria}
+  \small
+  \begin{tabular}{p{0.13\linewidth}|p{0.21\linewidth}|p{0.21\linewidth}|p{0.21\linewidth}|p{0.09\linewidth}}
+    \hline
+    観点 & MM & AC & k3、k4 & 実験 \\
+    \hline
+    (I) 復元
+      & 期待値の比は $f_E(d)$ に一致
+      & $N$ が大きければ MM に近づく
+      & 期待値の比は $f_E(d)$ に一致
+      & A \\
+    \hline
+    (II) 規格化
+      & 点数によらず一致（命題~\ref{prop:fixedN-expectation}）
+      & 有限の $N$ では $(1-1/N)$ 倍ずれる
+      & 点数によらず一致（命題~\ref{prop:fixedN-expectation}）
+      & A、B \\
+    \hline
+    (III) 端の値
+      & 要素数によらず $1$
+      & $1$ より大きく、要素数で変わる（命題~\ref{prop:ac-range}）
+      & $n\ge k$ ならば $1$
+      & B \\
+    \hline
+    (IV) 定義域
+      & $R\ge1$ なら定まる
+      & $R\ge1$ なら定まる
+      & $C_k\ge1$ が必要
+      & A、B \\
+    \hline
+    (V) 大域的な構造
+      & $\lambda\le1$ で $d$、$\lambda\to\infty$ で $d-1$（系~\ref{cor:deff-limits}）
+      & 本論文では調べない
+      & $\lambda\le1$ で $d$、$\lambda\to\infty$ で $d-1$（系~\ref{cor:deff-limits}）
+      & C \\
+    \hline
+  \end{tabular}
+\end{table}
+
+この表の範囲では、四つの推定量のうち、どの観点でも他より不利にならないのは MM 推定量だけである。
+AC 推定量は (II) と (III) で、$k$-chain 推定量は (IV) で、MM 推定量より不利になる。
+ただし、これは定義から分かる性質を並べたものであり、
+有限の点数でばらつきがどの程度か、失敗がどの程度の頻度で起きるか、$1<\lambda<\infty$ でどう移り変わるかは、表からは分からない。
+これらを第\ref{ch:expA}章から第\ref{ch:expC}章で調べ、第\ref{sec:disc-mm}節でもう一度まとめる。
+
+なお、五つの観点は本論文で比べるために選んだものであり、次元の定義に求められる条件を尽くしたものではない。
+また、観点を多く満たすことは、その定義が量子重力における時空の次元として正しいことを意味しない。
+
+
+% =====================================================================
+\section{次元推定の意味と限界}
+\label{sec:dim-limits}
+% =====================================================================
+以上の推定量は、順序関係と要素数のみから定義され（$C_1=n$ も要素数である）、
+座標や計量テンソルを必要としない。
+また、$C_k$ を $(n)_k$ で規格化した比をとることで、密度 $\rho_c$ や体積 $V$ は消える。
+したがって、この結果は
+\[
+  \boxed{
+  \text{Order}+\text{Number}
+  \quad\longrightarrow\quad
+  \text{Dimension}
+  }
+\]
+という幾何学量の復元の具体例になっている。
+ただし、次の限界がある。
+
+第一に、有限個の要素では $R$ や $C_k$ が確率的にゆらぐため、
+一つの因果集合から得られる $\widehat d_E$ が背景時空の次元に一致するとは限らない。
+ゆらぎは要素数を増やすと相対的に小さくなると期待され~\cite{Surya}、
+その $N$ 依存性は第\ref{ch:expA}章で調べる。
+さらに第\ref{subsec:dim-numerics}節で述べたとおり、非線形性によるバイアスと、失敗を除くことによる選択効果が生じ得る。
+これらの効果は要素数が少ないほど大きい。
+同じ Minkowski 時空から生成した因果集合でも、要素数が極端に少ない場合には、
+推定値は背景時空の次元から大きくずれ得るし、規格化（MM と AC）や失敗の扱いによっても大きく変わる。
+第\ref{ch:expB}章ではこの点を調べる。
+
+第二に、Myrheim--Meyer 次元がある整数 $d$ に近いことだけから、
+その因果集合が $d$ 次元ローレンツ多様体を忠実に近似していると結論することはできない。
+
+\begin{RemarkBox}
+\textbf{次元推定と manifold-like であることの違い}\quad
+ある因果集合 $C$ に対して $\widehat d_{\mathrm{MM}}(C)\simeq4$ という値が得られたとする。
+これが意味するのは、$C$ の ordering fraction $r$ が、
+4次元 Minkowski 時空の因果ダイヤモンドに同じ点数を一様独立に取ったときの期待値
+$f_{\mathrm{MM}}(4)$ に近い、ということだけである。
+この値は、$C$ が4次元 Minkowski 時空への sprinkling と
+同じ確率分布に従うことを意味せず、$C\sim(M,g)$ という忠実な連続近似が存在することも保証しない。
+manifold-like であることを確認するには、
+次元だけでなく、距離や曲率などの他の幾何学量に対応する順序不変量についても、
+連続時空との対応を調べる必要がある。
+\end{RemarkBox}
+
+第三に、第\ref{sec:dim-ordering}節から第\ref{sec:small-theory}節の結果は、平坦な Minkowski 時空の因果ダイヤモンドに対するものであり、
+$\widehat p_E$ の期待値が $f_E(d)$ に一致するという性質もこの場合に成り立つ。
+他の時空では、推定量が示す次元は実際の次元と一致するとは限らない。
+本論文で扱う Minkowski 時空以外の例は、第\ref{sec:cyl-theory}節の円柱時空だけである。
+
+第四に、小さい因果集合で推定値が背景の次元より小さくなることは、
+背景時空そのものの次元が小さくなることとは異なる。
+第\ref{ch:expB}章の数値実験では背景時空は常に $d$ 次元 Minkowski 時空であり、
+推定値の低下は、推定量の定義と有限の要素数の性質として調べる。
+第\ref{ch:expC}章の円柱時空の場合も、変わるのは推定量が示す実効次元であり、時空の多様体としての次元は $d$ のままである。
+
+この意味で、Myrheim--Meyer 型の次元推定量は、
+因果集合がどのような連続時空を近似し得るかを調べるための一つの指標であり、
+それだけで連続時空の幾何学を復元するものではない。

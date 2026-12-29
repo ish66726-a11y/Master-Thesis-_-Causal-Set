@@ -1,0 +1,56 @@
+% !TEX program = lualatex
+
+% =====================================================================
+% 修士論文（LuaLaTeX / ltjsreport）
+%   環境設定  : preamble.tex
+%   本文      : chapter/ch1〜ch8（1章1ファイル）
+%   付録      : chapter/appendixA〜C
+%   参考文献  : chapter/references.tex
+%   付録の数値表 chapter/tables/ は Python が書き出す（classes/appendix_tables.py）
+% =====================================================================
+
+\documentclass[a4paper,11pt]{ltjsreport}
+
+\input{preamble}
+
+% =====================================================================
+% タイトル
+% =====================================================================
+
+\title{量子重力理論への直感的なアプローチ\\[0.8em]
+\large ― 時空を点とその因果関係で表す因果集合理論の紹介と、\\ Minkowski 時空・小さい因果集合・円柱時空における\\ 次元推定の数値的研究 ―}
+\author{アドバイザー名：泉　圭介 \\[1em]
+        学生番号：322501038 \\[1em]
+        氏名：伊端　駿}
+\date{\today}
+\begin{document}
+
+\hypersetup{pageanchor=false}  % 表紙と目次のページ番号の重複を避ける
+\maketitle
+\hypersetup{pageanchor=true}
+
+\tableofcontents
+
+\include{chapter/ch1_introduction}      % 第1章 序章
+\include{chapter/ch2_causal_structure}  % 第2章 連続時空の因果構造
+\include{chapter/ch3_causet}            % 第3章 因果集合の定義
+\include{chapter/ch4_dimension}         % 第4章 因果集合の次元（本論文の理論をすべてここに置く）
+\include{chapter/ch5_exp_minkowski}     % 第5章 実験A：Minkowski 時空
+\include{chapter/ch6_exp_small}         % 第6章 実験B：小さい因果集合
+\include{chapter/ch7_exp_cylinder}      % 第7章 実験C：円柱時空
+\include{chapter/ch8_discussion}        % 第8章 考察と今後の課題
+
+\appendix
+% 付録の章見出しは「付録A」とする
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries}
+  {付録\thechapter}
+  {1em}
+  {}
+\include{chapter/appendixA}             % 実験A（点が多い Minkowski 時空）の証明・設定・全数値
+\include{chapter/appendixB}             % 実験B（小さい因果集合）の証明・設定・全数値
+\include{chapter/appendixC}             % 実験C（円柱時空）の証明・設定・全数値
+
+\input{chapter/references}
+
+\end{document}

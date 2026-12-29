@@ -1,0 +1,126 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "latex-workshop.latex.search.rootFiles.include": [
+      "main.tex"
+    ],
+    "latex-workshop.latex.tools": [
+      {
+        "name": "lualatex-ja",
+        "command": "lualatex",
+        "args": [
+          "-synctex=1",
+          "-interaction=nonstopmode",
+          "-file-line-error",
+          "%DOC%"
+        ]
+      }
+    ],
+    "latex-workshop.latex.recipes": [
+      {
+        "name": "LuaLaTeX 3回（目次と参照まで更新）",
+        "tools": [
+          "lualatex-ja",
+          "lualatex-ja",
+          "lualatex-ja"
+        ]
+      },
+      {
+        "name": "LuaLaTeX 1回（本文の確認用）",
+        "tools": [
+          "lualatex-ja"
+        ]
+      }
+    ],
+    "latex-workshop.latex.recipe.default": "first",
+    "latex-workshop.latex.autoBuild.run": "never",
+    "latex-workshop.view.pdf.viewer": "tab",
+    "[latex]": {
+      "editor.wordWrap": "on"
+    },
+    "workbench.editorAssociations": {
+      "*.pdf": "latex-workshop-pdf-hook"
+    },
+    "files.exclude": {
+      "**/*.aux": true,
+      "**/*.toc": true,
+      "**/*.out": true,
+      "**/*.log": true,
+      "**/*.synctex.gz": true,
+      "**/*.fls": true,
+      "**/*.fdb_latexmk": true,
+      "**/desktop.ini": true,
+      "**/__pycache__": true
+    },
+    "python.defaultInterpreterPath": "${workspaceFolder}\\..\\因果集合の次元推定_実験 - コピー\\.venv\\Scripts\\python.exe",
+    "python.analysis.extraPaths": [
+      "."
+    ],
+    "terminal.integrated.env.windows": {
+      "PYTHONPATH": "${workspaceFolder}",
+      "MPLBACKEND": "Agg"
+    },
+    "jupyter.notebookFileRoot": "${workspaceFolder}"
+  },
+  "extensions": {
+    "recommendations": [
+      "James-Yu.latex-workshop",
+      "ms-python.python",
+      "ms-toolsai.jupyter",
+      "ms-python.debugpy",
+      "ReprEng.csv"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "main.py：図と付録の表を作り直す",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}\\main.py",
+        "args": [],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "main.py：理論の図だけ",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}\\main.py",
+        "args": [
+          "theory"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "main.py：実験 A・B・C を全部計算し直す",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}\\main.py",
+        "args": [
+          "all"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "開いている Python ファイルを実行",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${file}",
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}",
+          "MPLBACKEND": "Agg"
+        }
+      }
+    ]
+  }
+}

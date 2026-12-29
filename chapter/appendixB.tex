@@ -1,0 +1,408 @@
+% =====================================================================
+\chapter{実験B の詳しい設定と理論}
+\label{app:expB}
+% =====================================================================
+
+本付録では、第\ref{ch:expB}章の数値実験 B（小さい因果集合における次元推定）について、
+本文の命題の証明、実験の設定、乱数の種と計算環境、数値計算と実装の確認の詳細、および全条件の結果をまとめる。
+点の生成（手続き~\ref{proc:sprinkling}）、因果関係の判定、$k$-chain の数え上げは実験 A と同じ実装を用いるので、
+その説明は付録~\ref{app:reproducibility} に譲り、ここでは実験 B で変わる点を述べる。
+第\ref{sec:appB-setup}節で実験の設定を、
+第\ref{sec:app-B-theory}節で本文の命題の証明を、
+第\ref{sec:appB-seed}節で乱数の種の作り方と計算環境を、
+第\ref{sec:appB-numerics}節で数値計算の詳細を、
+第\ref{sec:appB-checks}節で実装の確認の詳細を、
+第\ref{sec:appB-tables}節で全条件の結果を示す。
+
+% =====================================================================
+\section{理論的背景：本文の命題の証明}
+\label{sec:app-B-theory}
+% =====================================================================
+本節では、第\ref{sec:small-theory}節で述べた命題の証明を、本文に現れる順に示す。
+
+\par\medskip\noindent\textbf{命題~\ref{prop:remove-iso}（孤立した要素を取り除く操作の性質）}\par\nopagebreak
+\Proof{
+(1) 孤立した要素は長さ $2$ 以上のどの chain にも含まれず、$C^{\circ}$ の順序は $C$ の順序の制限である。
+(2) $R\ge1$ なら related な二要素は $C^{\circ}$ に属する。逆は定義から従う。
+$n^{\circ}=2$ なら二要素は related である。
+$n^{\circ}=3$ なら $R=1$ では一要素が孤立するので $R\ge2$ であり、$R=2$ は (e)(f)、$R=3$ は推移性から (g) に限る。
+(3) 分子は (1) より変わらず、分母 $(n)_k$、$n^2$ は $n$ について単調増加で $n^{\circ}\le n$ である。
+上限 $\widehat p_E^{\,\mathrm{iso}}\le f_E(1)$ は命題~\ref{prop:phat-range} を $C^{\circ}$ に適用して得られ、$f_E$ は単調減少である。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:ens-exact}（集団の比は次元を厳密に与える）}\par\nopagebreak
+\Proof{
+(1) Poisson sprinkling を点数 $n$ で条件づけると $n$ 個の一様独立な点になる（第\ref{sec:sprinkling}節。Last--Penrose~\cite{LastPenrose}, 命題~3.8）。
+よって命題~\ref{prop:fixedN-expectation} から $\mathbb{E}_\mu[C_k\mid n]=(n)_k\chi_k(d)$（$n<k$ では両辺とも $0$）であり、
+期待値をとって Poisson 分布の階乗モーメント $\mathbb{E}_\mu[(n)_k]=\mu^k$ を使えばよい。
+MM と $k$-chain では $\mathbb{E}[X_E]/\mathbb{E}[Y_E]=f_E(d)$、AC では $2\,\mathbb{E}_\mu[R]/\mathbb{E}_\mu[n]^2=2f_0(d)=f_{\mathrm{MM}}(d)$ となり、$f_E$ の単調性から $d_{\mathrm{ens}}=d$ を得る。
+(2) MM と $k$-chain は命題~\ref{prop:fixedN-expectation} による。
+AC では $2\,\mathbb{E}_N[R]/N^2=(1-1/N)f_{\mathrm{MM}}(d)<f_{\mathrm{MM}}(d)$ であり、$f_{\mathrm{MM}}$ が狭義単調減少なので $d_{\mathrm{ens}}>d$ となる。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:lambda-only}（因果集合の分布は $d$ と $\mu$ だけで決まる）}\par\nopagebreak
+\Proof{
+固有時間の等しい二つの因果ダイヤモンドは、平行移動と固有直交 Lorentz 変換を合成した Poincaré 変換で互いに写り、この変換は因果関係と体積要素を保存する。
+また拡大縮小 $D_a:x\mapsto ax$（$a>0$）は因果関係を保存し、固有時間 $T$ の因果ダイヤモンドを $aT$ のものに写し、$\mathrm{Vol}(D_a^{-1}U)=a^{-d}\mathrm{Vol}(U)$ を満たす。
+Poisson 過程を可測写像で写したものは強度測度を写した Poisson 過程であるから（写像定理。Last--Penrose~\cite{LastPenrose}, 定理~5.1）、
+密度 $\rho_c$ の sprinkling を $D_a$ で写すと密度 $\rho_ca^{-d}$ の sprinkling になる。
+$\rho_cV=\rho_c'V'$ のとき $a=(V'/V)^{1/d}$ とすれば、密度は $\rho_cV/V'=\rho_c'$ となり、写す前後の因果集合は同型である。
+点数固定の場合は、一様分布がこれらの写像で一様分布に写ることから従う（第\ref{subsec:A-sprinkling}節と同じ議論）。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:small-limit}（小さい極限での推定値）}\par\nopagebreak
+\Proof{
+平均 $\mu$ の Poisson 分布について、$n!\ge k!\,(n-k)!$ より $\mathbb{P}_\mu(n\ge k)\le\mu^k/k!$ である。
+
+MM と AC：事象 $B:=\{n=2,\ R=1\}$ の確率は、二点が related となる確率が $2f_0(d)$ であることから $e^{-\mu}\mu^2f_0(d)$ である。
+$B$ 上の因果集合は図~\ref{fig:small-causets} の (b) であり、孤立した要素をもたないので、どちらの扱いでも推定値は (b) の値 $c$（MM で $1$、AC で $2$）、比は $p_c$（MM で $1$、AC で $1/2$）になる。
+成功事象 $S$ について $B\subset S$、$S\setminus B\subset\{n\ge3\}$ であり、成功した推定値は $[1,20]$ にあるので
+\[
+  \bigl|\mathbb{E}_\mu[\widehat d\mid S]-c\bigr|
+  \le\frac{19\,\mathbb{P}_\mu(n\ge3)}{\mathbb{P}_\mu(B)}
+  \le\frac{19\,\mu\,e^{\mu}}{6f_0(d)}
+  \xrightarrow[\mu\to0]{}0 .
+\]
+比は $[0,1]$ にあるので同様に $\mathbb{E}_\mu[\widehat p\mid S]\to p_c$ であり、$f_{\mathrm{MM}}^{-1}$ の連続性から $d_{\mathrm{sel}}\to c$ を得る。
+
+zero：成功には $n\ge2$ が必要なので $\mathbb{P}_\mu(S)\le\mu^2/2$ であり、式~\eqref{eq:zero-drop} と $\widehat d\le20$ から $d_{\mathrm{mean}}\to0$ である。
+
+k3、k4：成功には $n\ge k$ が必要なので $\mathbb{P}_\mu(S_E)\le\mu^k/k!$ である。
+$n=k$ で成功する因果集合は $k$ 要素の全順序であり、孤立した要素をもたず、$\widehat p_k=1/k!=f_k(1)$ から推定値は $1$ である。
+その確率は $e^{-\mu}\mu^k\chi_k(d)$ であり、残りの成功は $\{n\ge k+1\}$ に含まれるので、
+差は $19\,\mu e^{\mu}/\bigl((k+1)!\,\chi_k(d)\bigr)\to0$ で抑えられる。
+}
+
+
+% =====================================================================
+\section{実験の設定}
+\label{sec:appB-setup}
+% =====================================================================
+
+対象は、$d=2,3,4,5$ の Minkowski 時空の因果ダイヤモンド $A_d[p,q]$ に生成した、点数の少ない因果集合である。
+点数の与え方が異なる二つの実験 B1、B2 を行い、実験 B3 で結果を整理し直す。
+推定量は、MM、AC、k3、k4 の四つである（AC は $2R/n^2$ を $f_{\mathrm{MM}}$ と比べる推定量である）。
+推定に失敗する試行と孤立した要素の扱いは、drop（失敗した試行を除く）、zero（失敗した試行を $0$ とする）、
+remove\_iso（孤立した要素を取り除いてから推定し、失敗した試行は除く）の三つである。
+定義は第\ref{sec:small-theory}節と手続き~\ref{proc:estimate-B} に述べた。
+実験の条件を表~\ref{tab:app-B-conditions} にまとめる。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 B の条件。$d=2,3,4,5$、$M$ は条件ごとの独立な試行の回数、tag は乱数の種の作り方の整数である。}
+  \label{tab:app-B-conditions}
+  \small
+  \begin{tabular}{lp{0.42\linewidth}cc}
+    \hline
+    実験 & 大きさ & $M$ & tag \\
+    \hline
+    B1（点数固定） & $N=2,3,4,5,6,7,8,10,12,15,20,25,30,40,50$ & $20000$ & $500$ \\
+    B2（Poisson） & 平均点数 $\mu=1,2,3,4,5,6,8,10,12,15,20,25,30$ & $20000$ & $510$ \\
+    B3（再集計） & B1・B2 と同じ（新たな試行なし） & --- & --- \\
+    \hline
+  \end{tabular}
+\end{table}
+
+条件の数は、B1 が $4\times15=60$、B2 が $4\times13=52$ であり、試行の総数は $224$ 万回である。
+一つの試行から $4$ 推定量 $\times$ $3$ 扱いの $12$ 通りの値を計算する。
+
+% =====================================================================
+\section{乱数の種と計算環境}
+\label{sec:appB-seed}
+% =====================================================================
+
+\subsection{乱数の種の与え方}
+
+実験 B では、条件ごとに
+\begin{equation}
+  \mathtt{SeedSequence}\bigl([\,2026,\ \mathrm{tag},\ d,\ \mathrm{key},\ 0\,]\bigr).\mathtt{spawn}(M+1)
+  \label{eq:appB-seed}
+\end{equation}
+で $M+1$ 個の子の種を作る（$M=20000$）。
+乱数生成器は実験 A と同じく \texttt{numpy.random.default\_rng}（PCG64）である。
+tag は、点数を固定する実験 B1 で $500$、点数を Poisson 分布で選ぶ実験 B2 で $510$ である。
+key は、実験 B1 では点数 $N$、実験 B2 では平均点数 $\mu$ を用いて $\mathrm{round}(1000\mu)$ とする。
+$\mu$ を $1000$ 倍して丸めるのは、整数でない $\mu$（たとえば $\mu=0.25$）にも同じ式で種を与えられるようにするためである。
+第 5 成分は、付録~\ref{app:reproducibility} の式~\eqref{eq:app-seed} と同じく予備の成分であり、すべて $0$ とする。
+
+最初の子の種は、実験 B2 で $M$ 回分の点数をまとめて生成するのに用い、残りの $M$ 個を各試行の点の生成に用いる。
+実験 B1 では、最初の子の種は用いない。
+したがって、ある条件に新しい大きさを加えても、既存の条件の種と結果は変わらない。
+
+種は実験、$d$、大きさごとに異なるので、異なる条件の間では別々の疑似乱数列を用いている。
+これは、数学的な独立性を保証するものではない。
+また、一つの試行から 4 つの推定量と 3 つの扱いのすべてを計算するので（手続き~\ref{proc:estimate-B}）、同じ条件の推定量・扱いどうしの結果は互いに独立ではない。
+
+\subsection{計算環境}
+
+実験 B は、Python 3.14.2、NumPy 2.5.3、SciPy 1.18.1、pandas 3.1.1、Matplotlib 3.11.2 で実行した。
+pandas 以外の版は付録~\ref{app:reproducibility} の実験 A と同じである。
+同じ実験を別の計算機（pandas 3.0.5、ほかは同じ版）でも実行し、
+生データ（各試行の点数、$R$、$C_3$、$C_4$、$n_{\mathrm{iso}}$。計 $224$ 万行）が完全に一致し、
+集計値の差が倍精度の丸め誤差（$3\times10^{-15}$ 以下）に収まることを確認した。
+NumPy の版による乱数列の違いについての注意は、付録~\ref{app:reproducibility} と同じである。
+第\ref{ch:expB}章と本付録の数値はすべて本番設定で得たものであり、動作確認用の小規模な設定の結果は含まない。
+
+% =====================================================================
+\section{数値計算の詳細}
+\label{sec:appB-numerics}
+% =====================================================================
+
+\subsection{点の生成}
+\label{subsec:appB-points}
+
+実験 B2 では、式~\eqref{eq:appB-seed} の最初の子の種から作った乱数生成器の \texttt{poisson} により、$M$ 回分の点数 $n$ を一度に生成する。
+各試行では、$n\ge2$ のとき手続き~\ref{proc:sprinkling} で $n$ 個の点を生成する。
+$n\le1$ のときは関係が一つもないので、点の生成は行わず、$R=C_3=C_4=0$、$n_{\mathrm{iso}}=n$ とする（手続き~\ref{proc:trial-B}）。
+実験 B1 では $n=N$ である。
+
+手続き~\ref{proc:sprinkling} で候補点が採用される確率は $A_d[p,q]$ の体積に等しい。
+$d=2,3,4$ の値は付録~\ref{app:reproducibility} に示した。
+実験 B で加えた $d=5$ では、第\ref{sec:dim-general}節の $\zeta_5=V_3/(2^4\cdot5\cdot4)$ と $V_3=2\pi^2$ から $\pi^2/160\simeq0.062$ である。
+候補点は $8(N-n_{\rm acc})+1024$ 個ずつまとめて生成するので、本実験の点数（$n\lesssim60$）では 1 回の生成でほぼ足りる。
+
+\subsection{因果行列と孤立した要素}
+\label{subsec:appB-iso}
+
+因果行列 $M$ は、定義~\ref{def:causal-matrix} のとおり 64 ビット整数の行列として作る。
+$C_2$、$C_3$、$C_4$ は、すべての成分が $1$ のベクトルに $M$ を順に掛けて、各段階の成分の和をとることで一度に数える（命題~\ref{prop:Ck-matrix}）。
+孤立した要素の個数 $n_{\mathrm{iso}}$ は、$i$ 行目の和と $i$ 列目の和がともに $0$ である $i$ の個数として数える。
+$M_{ii}=0$ なので、これは $x_i$ が他のどの点とも related でないことと同値である。
+
+\subsection{推定量の計算と推定失敗}
+\label{subsec:appB-estimate}
+
+各試行で記録するのは、点数 $n$、$R$、$C_3$、$C_4$、$n_{\mathrm{iso}}$ だけであり、推定量と失敗の扱いは、この記録から後で計算する（手続き~\ref{proc:estimate-B}）。
+$f_E(d)$ の計算と求根（\texttt{scipy.optimize.brentq}、区間 $[1,20]$、既定の許容誤差）は付録~\ref{app:reproducibility} と同じであり、次の点だけが異なる。
+\begin{itemize}
+  \item $\widehat p_E\ge f_E(1)$ のときは、求根を行わずに $\widehat d_E=1$ とする。
+        全順序（$\widehat p_{\rm MM}=1$、$\widehat p_k=1/k!$）では、数学的な値どおり $\widehat d_E=1$ となる。
+  \item $\widehat p_E\le f_E(20)$ のとき（$\widehat p_E=0$ を含む）は、求根を行わずに推定失敗とする。
+  \item 分母が $0$ のとき（$n<k$ のとき。$n\le1$ の MM と AC を含む）は推定失敗とする。
+  \item remove\_iso の扱いでは、$n$ を $n-n_{\mathrm{iso}}$ に置き換えて同じ計算を行う。
+        孤立した要素は長さ $2$ 以上のどの chain にも含まれないので、$C_k$ は変わらない（命題~\ref{prop:remove-iso}）。
+\end{itemize}
+
+第\ref{ch:expA}章の実装では、全順序のとき、数値計算上 $f_{\rm MM}(1)$ が $1$ よりわずかに小さく評価されるために推定失敗として扱われた（観察~\ref{obs:A0-others} の 3）。
+第\ref{ch:expA}章の実験（$N\ge50$）では全順序は現れないので影響はなかったが、
+点が数個しかない実験 B では全順序は珍しくない（$N=2$ で成功した試行はすべて全順序である）。
+そのため実験 B では、上のとおり端点を数学的な値で扱う。
+
+$(n)_k$ と $n^2$ は倍精度の浮動小数点数で計算する。
+本実験の点数では、これらは $2^{53}$ よりはるかに小さい整数なので、正確に表される。
+$\widehat p_E$ は同じ値が多くの試行で繰り返し現れるので（特に小さい $n$）、
+$\widehat p_E$ の値ごとに求根の結果を保存して再利用している。
+これは計算時間を短くするためだけのものであり、結果は変わらない。
+
+\subsection{統計量}
+\label{subsec:appB-stats}
+
+統計量の定義は定義~\ref{def:statistics-B} のとおりである。
+実装では次のように計算する。
+\begin{itemize}
+  \item drop と remove\_iso では、成功した試行だけについて平均、SD（\texttt{ddof=1}）、SE $=\mathrm{SD}/\sqrt m$ を計算する。
+        zero では、失敗した試行を $0$ として $M$ 回すべての試行について計算する。
+  \item $d_{\mathrm{sel}}$ は、成功した試行の $\widehat p_E^{\,\tau}$ の平均を求根して得る。
+  \item $d_{\mathrm{ens}}$ は、全試行（$n\le1$ の試行も含む）の分子の平均と分母の平均の比を求根して得る。
+        $n<k$ の試行は分子・分母とも $0$ として平均に含める。
+        これは、命題~\ref{prop:ens-exact} の証明で $\mathbb{E}_\mu[(n)_k]$ に $n<k$ の項（値は $0$）が含まれることに対応する。
+        AC では、$2\,\overline{R}/\overline{n}^{\,2}$（$\overline{\,\cdot\,}$ は全試行の平均）を $f_{\mathrm{MM}}$ と比べる。
+  \item 成功した試行が 1 回以下のときは、平均・SD・SE と $d_{\mathrm{sel}}$ を \texttt{nan} とする。
+  \item 集計ファイルには、本文では用いない量として、全試行の $\widehat p_E$ の平均を求根した値（\texttt{d\_expect}）も含まれる。
+\end{itemize}
+
+\subsection{$d_{\mathrm{ens}}$ の標準誤差}
+\label{subsec:appB-dens-se}
+
+$d_{\mathrm{ens}}$ は分子と分母の標本平均の比から作るので、その統計誤差を、比の関数の 1 次の展開（デルタ法）で見積もる。
+分子と分母を $X$、$Y$ とし、その標本平均を $\overline{X}$、$\overline{Y}$、比を $g(\overline{X},\overline{Y})$ と書く。
+MM と $k$-chain 推定量では $g=\overline{X}/\overline{Y}$、AC では $X=2R$、$Y=n$ として $g=\overline{X}/\overline{Y}^2$ である。
+このとき
+\[
+  \mathrm{SE}(\widehat p_{\mathrm{ens}})^2\simeq\frac1M\,\nabla g^{\mathsf T}\,\Sigma\,\nabla g,
+  \qquad
+  \mathrm{SE}(d_{\mathrm{ens}})\simeq\frac{\mathrm{SE}(\widehat p_{\mathrm{ens}})}{|f_E'(d_{\mathrm{ens}})|}
+\]
+とする。
+ここで $\Sigma$ は $(X,Y)$ の標本共分散行列、$\nabla g$ は $(\overline{X},\overline{Y})$ での $g$ の勾配であり、$f_E'$ は中心差分（刻み $10^{-5}$）で計算する。
+点数を固定した実験 B1 では $Y$ は定数なので、$\Sigma$ の $Y$ に関する成分は $0$ になる。
+$d_{\mathrm{ens}}$ と $d$（AC の実験 B1 では命題~\ref{prop:ens-exact} (2) の理論値）の差をこの SE で割った量を $z$ とする。
+
+これは 1 次の展開にもとづく近似である。
+そこで、いくつかの条件について、試行を復元抽出で $1000$ 回選び直すブートストラップによる SE と比べた（表~\ref{tab:appB-boot}）。
+二つの SE の差は、調べた 8 条件で最大 $6\%$ 程度であり、本文の $z$ の判断（$|z|$ が $3$ を超えるかどうか）を変える大きさではない。
+
+\begin{table}[htbp]
+  \centering
+  \caption{$d_{\mathrm{ens}}$ の SE：デルタ法とブートストラップ（復元抽出 $1000$ 回、乱数の種 $1$）の比較。}
+  \label{tab:appB-boot}
+  \begin{tabular}{lrrl|cc}
+    \hline
+    設定 & $d$ & 大きさ & 推定量 & デルタ法 & ブートストラップ \\
+    \hline
+    Poisson & 3 & $\mu=1$  & MM & $0.0247$ & $0.0250$ \\
+    Poisson & 4 & $\mu=1$  & AC & $0.0404$ & $0.0403$ \\
+    Poisson & 4 & $\mu=3$  & AC & $0.0160$ & $0.0158$ \\
+    Poisson & 5 & $\mu=10$ & MM & $0.0091$ & $0.0096$ \\
+    Poisson & 3 & $\mu=3$  & k3 & $0.0166$ & $0.0168$ \\
+    Poisson & 4 & $\mu=10$ & k4 & $0.0253$ & $0.0266$ \\
+    Poisson & 5 & $\mu=30$ & k4 & $0.0193$ & $0.0189$ \\
+    点数固定 & 4 & $N=5$     & k3 & $0.0244$ & $0.0246$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{プログラムと出力}
+\label{subsec:appB-scripts}
+
+実験 B の処理は \texttt{experiments/exp\_b\_small.py} のクラス \texttt{ExperimentB} にまとめた。
+メソッドと出力ファイルを表~\ref{tab:appB-scripts} に示す。
+第\ref{sec:appB-tables}節の全条件の表は、\texttt{b2\_summary.csv} と \texttt{b4\_dens\_se.csv} から \texttt{classes/appendix\_tables.py} で作った。
+試行（数え上げ）と、推定量・統計量の計算を分けているので、推定量や扱いを変えるときに試行をやり直す必要はない。
+第\ref{ch:expB}章の表・図の数値は、これらが出力したファイルから取った。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 B のプログラムと出力（出力先はいずれも \texttt{results/b\_small/}）。}
+  \label{tab:appB-scripts}
+  \small
+  \begin{tabular}{lp{0.38\linewidth}l}
+    \hline
+    メソッド & 内容 & 出力 \\
+    \hline
+    \texttt{simulate} & 実験 B1・B2 の試行。各試行の $n$、$R$、$C_3$、$C_4$、$n_{\mathrm{iso}}$ を記録する。 & \texttt{b1\_raw.csv.gz} \\
+    \texttt{analyze} & 推定量 4 つ × 扱い 3 つの統計量（失敗率、$d_{\mathrm{mean}}$、SD、SE、$d_{\mathrm{sel}}$、$d_{\mathrm{ens}}$）。第\ref{ch:expB}章と第\ref{sec:appB-tables}節の表の大部分。 & \texttt{b2\_summary.csv} \\
+    \texttt{extra} & $d_{\mathrm{ens}}$ の SE と $z$、孤立した要素を取り除いたあとの内訳（表~\ref{tab:B-ens}、表~\ref{tab:B-composition}、表~\ref{tab:appB-ens}）。 & \texttt{b4\_*.csv} \\
+    \texttt{check} & 第\ref{sec:appB-checks}節の確認と表~\ref{tab:appB-boot}。 & 画面出力のみ \\
+    \texttt{by\_estimator}、\texttt{compare}（\texttt{classes/}） & 図~\ref{fig:B-ac}、図~\ref{fig:B-mm}、図~\ref{fig:B-compare}。 & \texttt{b3\_*.png} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{実装の確認の詳細}
+\label{sec:appB-checks}
+% =====================================================================
+
+実験 B の点の生成、因果関係の判定、$k$-chain の数え上げは、実験 A0 で確認した実装（第\ref{sec:A0}節、付録~\ref{sec:app-checks}）と同じである。
+実験 B で新たに加えた計算（Poisson 分布による点数、孤立した要素の数、小さい $n$ での数え上げ、推定量の計算）について、次の点を確認した。
+
+\Observation{実験 B の実装に関する確認}{
+\label{obs:B-checks}
+\begin{enumerate}
+  \item \textbf{素朴な実装による数え直し.}\quad
+        $d=2,3,4,5$ のそれぞれについて、実験 B1 の $N=2,3,5,8,12$ と実験 B2 の $\mu=1,3,5,10$ の各条件の最初の $200$ 試行（計 $7200$ 試行）を、
+        式~\eqref{eq:appB-seed} の同じ種から作り直した。
+        これに対して、座標から因果関係を直接判定し、
+        二点の組を調べて $R$ を、3 点・4 点のすべての部分集合を調べて「すべての組が related であるもの」の個数として $C_3$、$C_4$ を、
+        他のどの点とも related でない点の個数として $n_{\mathrm{iso}}$ を数えた。
+        点数 $n$ と、$R$、$C_3$、$C_4$、$n_{\mathrm{iso}}$ は、生データと $7200$ 試行すべてで整数として一致した。
+  \item \textbf{$N=2$ の失敗率.}\quad
+        実験 B1 の $N=2$ では、推定に失敗するのは二点が related でないとき、かつそのときに限る。
+        その確率は $1-f_{\mathrm{MM}}(d)$ である（第\ref{sec:dim-2d}節、第\ref{sec:dim-estimators}節）。
+        観測された失敗率は $d=2,3,4,5$ で $0.5052$、$0.7704$、$0.8965$、$0.9579$、
+        理論値は $0.5000$、$0.7714$、$0.9000$、$0.9574$ であり、二項分布の標準誤差で割った差は $+1.47$、$-0.33$、$-1.63$、$+0.40$ である。
+        また、成功した試行の推定値は、すべての $d$ で MM がちょうど $1$、AC がちょうど $2$ であった。
+  \item \textbf{$0$ とする扱いと失敗を除く扱いの関係.}\quad
+        成功した試行が 2 回以上あるすべての条件で、zero の平均は drop の平均に成功率を掛けた値と、倍精度の丸め誤差の範囲で一致した（観察~\ref{obs:B-decomp} の 4、式~\eqref{eq:zero-drop}）。
+  \item \textbf{実験 A との接続.}\quad
+        実験 B1 の $N=50$ は実験 A1 と同じ条件であり、MM の平均、SD、および $d=4$ の k4 の失敗率が、統計誤差の範囲で一致した（第\ref{subsec:A-baseline}節）。
+\end{enumerate}
+}
+
+1 は数え上げと孤立した要素の数の実装を、2 は点の生成・因果関係の判定と推定値の計算を、小さい $n$ で確かめたものである。
+1 の照合は、行列の積による数え上げ（命題~\ref{prop:Ck-matrix}）とは独立な方法によるので、
+小さい $n$ に特有の誤り（$n\le1$ の扱い、空の行・列の扱いなど）があれば検出できる。
+ただし、時間の向きをすべて逆にしても $R$、$C_k$、$n_{\mathrm{iso}}$ は変わらないので、
+付録~\ref{sec:app-checks} と同じく、この照合だけでは時間方向の誤りは検出できない。
+
+% =====================================================================
+\section{実験の結果（全条件）}
+\label{sec:appB-tables}
+% =====================================================================
+
+第\ref{ch:expB}章では代表的な条件の数値だけを示した。
+本節では全条件の数値を示す。結果の読み方と解釈は第\ref{sec:B-results}節と第\ref{sec:B-interp}節で述べた。
+SD は試行ごとの推定値の標準偏差（括弧内）、「---」は値が定まらない条件（成功した試行が 1 回以下、または比が $0$）を表す。
+
+\subsection{集団の比から作った次元 $d_{\mathrm{ens}}$}
+
+実験 B2（Poisson）の全条件を表~\ref{tab:appB-ens} に、実験 B1（点数固定）の全条件を表~\ref{tab:appB-ens-fixed} に示す。
+
+\input{chapter/tables/appB_ens}
+\input{chapter/tables/appB_ens_fixed}
+
+\subsection{推定値の平均：実験 B2（Poisson）}
+
+四つの推定量の失敗率と $d_{\mathrm{mean}}$ を、
+表~\ref{tab:app-B2-MM}（MM）、表~\ref{tab:appB-ac}（AC）、表~\ref{tab:app-B2-k3}（k3）、表~\ref{tab:app-B2-k4}（k4）に示す。
+失敗率は drop の値である。
+
+\input{chapter/tables/appB_pois_MM}
+\input{chapter/tables/appB_pois_AC}
+\input{chapter/tables/appB_pois_k3}
+\input{chapter/tables/appB_pois_k4}
+
+\subsection{推定値の平均：実験 B1（点数固定）}
+
+点数 $N$ が小さいときの MM と AC の値の要約を表~\ref{tab:appB-fixed} に示す。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 B1：点数 $N$ が小さいときの MM と AC の $d_{\mathrm{mean}}$（$M=20000$）。
+  失敗率は MM と AC の drop で共通。remove\_iso の失敗率は drop と同じである（$R\ge1$ ならば成功する）。}
+  \label{tab:appB-fixed}
+  \small
+  \begin{tabular}{rr|c|cc|cc|cc}
+    \hline
+    & & & \multicolumn{2}{c|}{MM} & \multicolumn{2}{c|}{AC} & \multicolumn{2}{c}{$d_{\mathrm{ens}}$} \\
+    $d$ & $N$ & 失敗率 & drop & remove\_iso & drop & remove\_iso & MM & AC \\
+    \hline
+    3 & 2 & $0.770$ & $1.000$ & $1.000$ & $2.000$ & $2.000$ & $2.995$ & $3.836$ \\
+    3 & 3 & $0.510$ & $2.165$ & $1.192$ & $2.690$ & $2.031$ & $2.990$ & $3.486$ \\
+    3 & 4 & $0.310$ & $2.691$ & $1.411$ & $3.053$ & $2.103$ & $3.004$ & $3.357$ \\
+    3 & 5 & $0.172$ & $2.959$ & $1.633$ & $3.236$ & $2.193$ & $3.000$ & $3.274$ \\
+    \hline
+    4 & 2 & $0.897$ & $1.000$ & $1.000$ & $2.000$ & $2.000$ & $3.960$ & $4.775$ \\
+    4 & 3 & $0.763$ & $2.313$ & $1.128$ & $2.831$ & $2.028$ & $4.026$ & $4.504$ \\
+    4 & 4 & $0.602$ & $2.977$ & $1.276$ & $3.332$ & $2.079$ & $3.978$ & $4.319$ \\
+    4 & 5 & $0.466$ & $3.415$ & $1.418$ & $3.685$ & $2.139$ & $4.008$ & $4.272$ \\
+    \hline
+    5 & 2 & $0.958$ & $1.000$ & $1.000$ & $2.000$ & $2.000$ & $5.016$ & $5.813$ \\
+    5 & 3 & $0.887$ & $2.399$ & $1.083$ & $2.912$ & $2.021$ & $4.993$ & $5.461$ \\
+    5 & 4 & $0.801$ & $3.143$ & $1.170$ & $3.495$ & $2.048$ & $4.984$ & $5.317$ \\
+    5 & 5 & $0.713$ & $3.658$ & $1.254$ & $3.926$ & $2.082$ & $5.017$ & $5.275$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+全条件を、表~\ref{tab:app-B1-MM}（MM）、表~\ref{tab:app-B1-AC}（AC）、表~\ref{tab:app-B1-k3}（k3）、表~\ref{tab:app-B1-k4}（k4）に示す。
+
+\input{chapter/tables/appB_fix_MM}
+\input{chapter/tables/appB_fix_AC}
+\input{chapter/tables/appB_fix_k3}
+\input{chapter/tables/appB_fix_k4}
+
+\subsection{三つの平均と差の分解（実験 B3）}
+
+AC 推定量の $d_{\mathrm{mean}}$、$d_{\mathrm{sel}}$、$d_{\mathrm{ens}}$ と差の分解の全条件を表~\ref{tab:appB-decomp} に示す。
+
+\input{chapter/tables/appB_decomp}
+
+\subsection{$k$-chain 推定量の図}
+
+図~\ref{fig:appB-k3} と図~\ref{fig:appB-k4} は、k3 と k4 の三つの扱いでの推定値の平均と $d_{\mathrm{ens}}$ を、大きさに対して描いたものである。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/b3_k3.png}
+  \caption{実験 B：k3 推定量の三つの扱いでの推定値の平均と $d_{\mathrm{ens}}$。上段が点数固定（B1）、下段が Poisson（B2）。}
+  \label{fig:appB-k3}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/b3_k4.png}
+  \caption{実験 B：k4 推定量の三つの扱いでの推定値の平均と $d_{\mathrm{ens}}$。上段が点数固定（B1）、下段が Poisson（B2）。}
+  \label{fig:appB-k4}
+\end{figure}

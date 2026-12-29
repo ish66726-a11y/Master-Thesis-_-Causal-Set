@@ -1,0 +1,447 @@
+% =====================================================================
+\chapter{連続時空の因果構造}
+\label{ch:continuum}
+% =====================================================================
+
+本章では、因果集合理論と後の章の次元推定に必要な、連続時空側の準備を行う。
+必要なのは二つである。
+一つは、数値実験で用いる二点間の因果関係と因果ダイヤモンドであり、
+もう一つは、因果構造が時空の幾何をどこまで決めるかという、因果集合理論の動機となる結果である。
+
+本論文の数値実験は、Minkowski 時空と、その空間の一方向を円周にした平坦な円柱時空（第\ref{ch:expC}章）で行う。
+円柱時空の因果関係は Minkowski 時空のものから定まるので、
+第\ref{sec:lorentz}節と第\ref{sec:causal-curve}節では Minkowski 時空に限って、
+因果関係、因果ダイヤモンド、および因果的先行関係が半順序をなすことを述べる。
+第\ref{sec:hkmm}節と第\ref{sec:volume}節では、因果集合理論の背景として一般のローレンツ時空を考え、
+順序からは計量の共形類までが決まり（Hawking--King--McCarthy--Malament 定理）、
+残る共形因子が体積要素によって補われることを述べる。
+
+本章の内容は先行研究の整理である。
+一般相対論の基本事項は Wald~\cite{Wald} と Hawking--Ellis~\cite{HE} に、
+Hawking--King--McCarthy--Malament 定理は論文~\cite{HKM,Malament} に基づき、
+因果集合理論におけるその位置づけは Surya のレビュー~\cite{Surya} を参照した。
+
+% =====================================================================
+\section{Minkowski 時空と光円錐}
+\label{sec:lorentz}
+% =====================================================================
+
+\Definition{Minkowski 時空}{
+\label{def:minkowski}
+$d\ge2$ とし、$\mathbb{R}^d$ の点を事象と呼んで、座標を $x=(t,x^1,\ldots,x^{d-1})=(t,\mathbf{x})$ と書く。
+$c=1$ の単位系で、計量
+\[
+  ds^2=-dt^2+\sum_{i=1}^{d-1}(dx^i)^2
+\]
+を備えた $\mathbb{R}^d$ を $d$ 次元 \textbf{Minkowski 時空}といい、$\mathbb{M}^d$ と書く。
+}
+
+$x^0=t$ とおき、計量の成分を $\eta_{\mu\nu}=\operatorname{diag}(-1,+1,\ldots,+1)$ と書くと、
+$ds^2=\eta_{\mu\nu}\,dx^\mu dx^\nu$ である。
+ここで、同じ添字が上下に一度ずつ現れるときは $0$ から $d-1$ まで和をとる（Einstein の縮約記法）。
+$\eta_{\mu\nu}$ は事象によらない定数である。
+
+\Definition{事象間の因果的分類}{
+\label{def:causal-class}
+異なる二つの事象 $p=(t_p,\mathbf{x}_p)$、$q=(t_q,\mathbf{x}_q)$ の変位を
+$q-p=(\Delta t,\Delta\mathbf{x})$ とし、
+\[
+  s^2(p,q):=-(\Delta t)^2+|\Delta\mathbf{x}|^2
+\]
+とおく。$p$ と $q$ は、$s^2(p,q)<0$ のとき\textbf{時間的}（timelike）、
+$s^2(p,q)=0$ のとき\textbf{光的}（null / lightlike）、
+$s^2(p,q)>0$ のとき\textbf{空間的}（spacelike）に離れているという。
+時間的または光的であるとき、\textbf{因果的}（causal）に離れているという。
+}
+
+時間的に離れた二事象は光より遅い信号で、光的に離れた二事象は光の信号で結ぶことができ、
+空間的に離れた二事象はどのような信号でも結べない。
+$s^2(p,q)$ は Lorentz 変換で変わらないので、この分類は慣性系の選び方によらない。
+時間的に離れた二事象に対して $\tau(p,q):=\sqrt{-s^2(p,q)}$ を
+$p$ と $q$ の間の\textbf{固有時間}という。
+
+事象 $p$ に対して、$(t-t_p)^2=|\mathbf{x}-\mathbf{x}_p|^2$ を満たす事象の集合を、
+$p$ を頂点とする\textbf{光円錐}（light cone）という。
+光円錐は $p$ と光的に離れた事象（と $p$ 自身）からなり、
+時間的に離れた事象の領域と空間的に離れた事象の領域の境界をなす（図~\ref{fig:causal_cone}）。
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/causal_cone.pdf}{%
+    \includegraphics[width=0.45\textwidth]{images/causal_cone.pdf}%
+  }{%
+    \fbox{\parbox{0.45\textwidth}{\centering 事象間の因果的分類と光円錐の図}}%
+  }
+  \caption{
+    2 次元 Minkowski 時空における事象間の因果的分類と光円錐。
+    原点を事象 $p$ とし、矢印は $p$ から他の事象 $q$ への変位 $q-p$ を表す。
+    時間的に離れた事象は光円錐の上下の領域（future、past）、
+    光的に離れた事象は光円錐上、空間的に離れた事象は左右の領域にある。
+  }
+  \label{fig:causal_cone}
+\end{figure}
+
+時間的に離れた事象の領域は、$\Delta t>0$ の部分（光円錐の上側）と $\Delta t<0$ の部分（下側）に分かれる。
+Minkowski 時空には大域的な時間座標 $t$ があるので、
+因果的に離れた二事象の変位 $q-p$ のうち、$\Delta t>0$ のものを\textbf{未来向き}（future-directed）、
+$\Delta t<0$ のものを\textbf{過去向き}（past-directed）と定める。
+$p\neq q$ が因果的に離れていれば $|\Delta t|\ge|\Delta\mathbf{x}|$ であり $\Delta t\neq0$ なので、
+変位は未来向きか過去向きのどちらか一方である。
+
+% =====================================================================
+\section{因果的先行関係と因果ダイヤモンド}
+\label{sec:causal-curve}
+% =====================================================================
+
+前節の分類と時間の向きを合わせて、二事象の間の先後関係を定める。
+
+\Definition{時間的先行関係・因果的先行関係（Minkowski 時空）}{
+\label{def:precedence}
+$p,q\in\mathbb{M}^d$ に対して
+\[
+  p\chron q \quad:\Longleftrightarrow\quad t_q-t_p>|\mathbf{x}_q-\mathbf{x}_p|,
+  \qquad
+  p\prec q \quad:\Longleftrightarrow\quad t_q-t_p\ge|\mathbf{x}_q-\mathbf{x}_p|
+\]
+と定める。
+$p\chron q$ のとき $p$ は $q$ に\textbf{時間的に先行する}（chronologically precedes）、
+$p\prec q$ のとき $p$ は $q$ に\textbf{因果的に先行する}（causally precedes）という。
+}
+
+$p\chron q$ は「$q$ が $p$ と時間的に離れ、変位が未来向き」、
+$p\prec q$ は「$p=q$ であるか、$q$ が $p$ と因果的に離れ、変位が未来向き」であることと同値である。
+特に $p\prec p$ が成り立つ。
+本論文の $\prec$ は、この意味で $p\prec p$ を許す。
+第\ref{ch:causet}章では因果集合の条件として反射性を課さないが、
+時空の点から作る因果集合では $x\prec x$ が成り立つ。
+また、定義から直ちに $p\chron q\Rightarrow p\prec q$ である。
+
+これらの関係は、曲線による一般の定義（第\ref{sec:hkmm}節の定義~\ref{def:precedence-general}）と一致する。
+実際、$p\chron q$ ならば $p$ と $q$ を結ぶ線分は未来向き時間的曲線である。
+逆に、未来向き時間的曲線 $\gamma(\lambda)=(t(\lambda),\mathbf{x}(\lambda))$ に沿っては $\dot t>|\dot{\mathbf{x}}|$ であるから、
+積分して $t_q-t_p>\int|\dot{\mathbf{x}}|\,d\lambda\ge|\mathbf{x}_q-\mathbf{x}_p|$ を得る。
+$\prec$ についても、不等号を等号を含むものに置き換えて同様である。
+
+\Definition{時間的未来・時間的過去}{
+\label{def:chrono-future}
+点 $p$ に対して
+\[
+I^{+}(p):=\{q\mid p\chron q\},\qquad
+I^{-}(p):=\{q\mid q\chron p\}
+\]
+を、それぞれ $p$ の\textbf{時間的未来}（chronological future）、
+\textbf{時間的過去}（chronological past）という。
+}
+
+Minkowski 時空では、$I^{+}(p)$ と $I^{-}(p)$ は $p$ を頂点とする光円錐の内側の上半分と下半分であり、
+光円錐上の点と $p$ 自身は含まない（図~\ref{fig:I_pm}）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/I_pm.pdf}
+  \caption{
+    2 次元 Minkowski 時空における点 $p$ の時間的未来 $I^{+}(p)$（青）と
+    時間的過去 $I^{-}(p)$（橙）。
+    光円錐（破線）と $p$ 自身（白抜きの点）は含まれない。
+  }
+  \label{fig:I_pm}
+\end{figure}
+
+\Definition{因果ダイヤモンド}{
+\label{def:causal-diamond}
+$p\chron q$ を満たす二点 $p,q$ に対して
+\[
+A[p,q]:=I^{+}(p)\cap I^{-}(q)
+\]
+を、$p$ と $q$ の\textbf{因果ダイヤモンド}（causal diamond）という。
+}
+
+$A[p,q]$ は、$p$ から光より遅い信号で到達でき、かつそこから $q$ へも光より遅い信号で到達できる事象の集合である。
+因果ダイヤモンドは Alexandrov 区間と呼ばれることもあるが~\cite{Surya}、本論文では因果ダイヤモンドと呼ぶ。
+後の数値実験では、$T>0$ として
+\[
+  p=\Bigl(-\frac T2,\mathbf{0}\Bigr),\qquad q=\Bigl(\frac T2,\mathbf{0}\Bigr)
+\]
+とした因果ダイヤモンドを用いる。
+このとき $(t,\mathbf{x})\in I^{+}(p)$ は $t+T/2>|\mathbf{x}|$、$(t,\mathbf{x})\in I^{-}(q)$ は $T/2-t>|\mathbf{x}|$ と同値であるから、
+\begin{equation}
+  A[p,q]=\Bigl\{(t,\mathbf{x})\ \Bigm|\ |\mathbf{x}|<\frac T2-|t|\Bigr\}
+  \label{eq:diamond-explicit}
+\end{equation}
+である（図~\ref{fig:causal_diamond}）。
+この領域の体積は第\ref{sec:dim-general}節で求める。
+第\ref{ch:expA}章と第\ref{ch:expB}章の数値実験では、この領域に点を配置する。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/causal_diamond.pdf}
+  \caption{Minkowski 時空における因果ダイヤモンド $A[p,q]=I^{+}(p)\cap I^{-}(q)$。
+  $p$ の時間的未来と $q$ の時間的過去の共通部分である。}
+  \label{fig:causal_diamond}
+\end{figure}
+
+最後に、$\prec$ が順序をなすことを示す。
+
+\Proposition{因果的先行関係の順序性（Minkowski 時空）}{
+\label{prop:mink-order}
+$\mathbb{M}^d$ において、$\prec$ は反射的（$p\prec p$）、
+反対称的（$p\prec q,\ q\prec p\Rightarrow p=q$）かつ
+推移的（$p\prec q,\ q\prec r\Rightarrow p\prec r$）である。
+すなわち $\prec$ は $\mathbb{M}^d$ 上の\textbf{半順序}（partial order）を定める。
+}
+\Proof{
+反射性：$0\ge0$ から従う。
+反対称性：$p\prec q$ と $q\prec p$ から $t_q-t_p\ge|\Delta\mathbf{x}|$ と $t_p-t_q\ge|\Delta\mathbf{x}|$ が成り立つ。
+足し合わせると $0\ge2|\Delta\mathbf{x}|$ より $\Delta\mathbf{x}=\mathbf{0}$、
+したがって $t_q-t_p\ge0$ と $t_p-t_q\ge0$ より $t_p=t_q$ であり、$p=q$ である。
+推移性：$p\prec q$、$q\prec r$ とすると、空間座標の差の三角不等式より
+\[
+  t_r-t_p=(t_r-t_q)+(t_q-t_p)\ge|\mathbf{x}_r-\mathbf{x}_q|+|\mathbf{x}_q-\mathbf{x}_p|\ge|\mathbf{x}_r-\mathbf{x}_p|
+\]
+であるから $p\prec r$ である。
+}
+
+同様に、$\chron$ は推移的であり、$p\chron p$ とはならない（$0>0$ は成り立たない）。
+以上より、Minkowski 時空から順序集合 $(\mathbb{M}^d,\prec)$ が得られる。
+第\ref{ch:causet}章では、この順序の離散版として因果集合を導入する。
+
+% =====================================================================
+\section{因果構造から共形構造へ：HKMM 定理}
+\label{sec:hkmm}
+% =====================================================================
+
+前節では Minkowski 時空から順序 $(\mathbb{M}^d,\prec)$ を取り出した。
+本節では逆に、順序の情報だけから時空の計量がどこまで決まるかを考える。
+これは因果集合理論が順序を基本とする数学的な動機であり、Minkowski 時空に限らない一般の時空についての結果である。
+そこでまず、一般の時空での因果構造を、以下の議論に必要な範囲で定める。
+
+\subsection{一般のローレンツ時空の因果構造}
+
+\Definition{ローレンツ多様体（Wald~\cite{Wald}, \S~2.3; Hawking--Ellis~\cite{HE}, \S~2.6）}{
+\label{def:lorentz}
+$M$ を $d$ 次元の連結な滑らかな多様体とし、各点 $p$ の接空間を $T_pM$ とする。
+$M$ 上の滑らかな対称 $(0,2)$ 型テンソル場 $g$ が、各点 $p$ で $T_pM$ 上の非退化な対称双線形形式 $g_p$ を与え、
+その符号数が $(1,d-1)$（適当な基底で成分行列が $\operatorname{diag}(-1,+1,\ldots,+1)$）であるとき、
+$g$ を\textbf{ローレンツ計量}、組 $(M,g)$ を\textbf{ローレンツ多様体}という。
+}
+
+接ベクトル $v\in T_pM\setminus\{0\}$ は、$g_p(v,v)$ の符号によって時間的（$<0$）・光的（$=0$）・空間的（$>0$）に分類され、
+時間的または光的なものを因果的という（Hawking--Ellis~\cite{HE}, \S~2.6）。
+一般の時空では、この分類は\textbf{各点の接ベクトル}についての局所的なものであり、
+Minkowski 時空の定義~\ref{def:causal-class} のように離れた二事象の変位を直接分類することはできない。
+Minkowski 時空では $T_pM$ を $\mathbb{R}^d$ と同一視でき、$g_p=\eta$ であるから、
+接ベクトルの分類は変位の分類と同じ形になる。
+
+\Definition{時間向き付け（Wald~\cite{Wald}, \S~8.1; Hawking--Ellis~\cite{HE}, \S~6.1）}{
+\label{def:time-orient}
+$(M,g)$ 上に、すべての点で時間的な連続ベクトル場 $X$ が存在するとき、$(M,g)$ は\textbf{時間向き付け可能}であるという。
+そのような $X$ を一つ固定し、因果的ベクトル $v\in T_pM$ を、$g_p(v,X_p)<0$ のとき\textbf{未来向き}、$g_p(v,X_p)>0$ のとき\textbf{過去向き}という。
+時間向きを固定したローレンツ多様体を\textbf{時空}という。
+}
+
+Minkowski 時空では $X=\partial_t$ をとると $g(v,\partial_t)=-v^0$ であり、未来向きは $v^0>0$、すなわち前節の $\Delta t>0$ に一致する。
+
+\Definition{因果曲線と先行関係（Hawking--Ellis~\cite{HE}, \S~6.2）}{
+\label{def:precedence-general}
+区分的に滑らかな曲線 $\gamma:[a,b]\to M$ は、すべての点で接ベクトルが
+未来向き時間的であるとき\textbf{未来向き時間的曲線}、
+すべての点で未来向き因果的であるとき\textbf{未来向き因果曲線}という。
+$p,q\in M$ について、$p$ から $q$ への未来向き時間的曲線が存在するとき $p\chron q$、
+$p=q$ であるか $p$ から $q$ への未来向き因果曲線が存在するとき $p\prec q$ と書く。
+$I^{\pm}(p)$ は定義~\ref{def:chrono-future} と同じ式で定める。
+}
+
+一般の時空の $\chron$ と $\prec$ は、局所的な接ベクトルの性質を曲線に沿ってつないで得られる大域的な関係である。
+Minkowski 時空では、第\ref{sec:causal-curve}節で見たとおり定義~\ref{def:precedence} と一致する。
+
+\Definition{因果的時空（Wald~\cite{Wald}, \S~8.2; Hawking--Ellis~\cite{HE}, \S~6.4）}{
+\label{def:causal-spacetime}
+閉じた未来向き因果曲線（$\gamma(a)=\gamma(b)$、$a<b$）が存在しない時空を\textbf{因果的時空}という。
+}
+
+因果的時空では、命題~\ref{prop:mink-order} と同じく $\prec$ は半順序である（Surya~\cite{Surya}, \S~2）。
+反射性は定義から、推移性は二つの未来向き因果曲線をつなぐことから従い、
+反対称性は、$p\prec q$、$q\prec p$、$p\neq q$ ならば二つの曲線をつないで閉じた未来向き因果曲線ができることから従う。
+Minkowski 時空は因果的時空である。
+未来向き因果曲線に沿っては $\dot t>0$ であり、$t$ が単調に増加するからである。
+
+\subsection{共形変換と因果構造}
+
+\Definition{共形的な計量と共形類}{
+\label{def:conformal}
+\textbf{同一の多様体} $M$ 上の二つのローレンツ計量 $g$、$\hat g$ が、正値の滑らかな関数 $\Omega:M\to\mathbb{R}_{>0}$ により
+$\hat g=\Omega^2g$ と書けるとき、$g$ と $\hat g$ は\textbf{共形的}であるといい、$\Omega$ を\textbf{共形因子}という~\cite{Surya}。
+$g$ と共形的な計量全体
+$[g]:=\{\Omega^2g\mid\Omega:M\to\mathbb{R}_{>0}\ \text{は滑らか}\}$
+を $g$ の\textbf{共形類}という。
+}
+
+共形的であるという関係は同値関係である（$\Omega=1$、$g=\Omega^{-2}\hat g$、$\Omega_2^2(\Omega_1^2g)=(\Omega_1\Omega_2)^2g$ による）。
+共形類 $[g]$ は、光円錐の形は共通で、長さの測り方だけが場所ごとに異なる計量の集まりである。
+たとえば 2 次元 Minkowski 時空の $g=-dt^2+dx^2$ に定数 $\Omega=2$ を掛けると、$(0,0)$ から $(T,0)$ への固有時間は $T$ から $2T$ に変わるが、
+光的ベクトル $(1,1)$ は $\hat g((1,1),(1,1))=4\cdot0=0$ のまま光的である。
+
+\Proposition{共形変換と因果関係}{
+\label{prop:conformal-causal}
+同一の多様体 $M$ 上で $\hat g=\Omega^2g$ とし、$g$ の時間向きを定めるベクトル場 $X$ を $\hat g$ の時間向きにも用いる。
+このとき、接ベクトルの時間的・光的・空間的の分類と未来向き・過去向きの分類は $g$ と $\hat g$ で一致する。
+したがって、時間的曲線、因果曲線、$\chron$、$\prec$ も $g$ と $\hat g$ で一致する。
+}
+\Proof{
+$\hat g_p(v,v)=\Omega(p)^2g_p(v,v)$、$\hat g_p(v,X_p)=\Omega(p)^2g_p(v,X_p)$ であり $\Omega(p)^2>0$ だから、符号は等しい。
+特に $X$ は $\hat g$ に関しても時間的である。
+曲線の分類と先行関係は接ベクトルの分類だけで定まるので、これらも一致する。
+}
+
+この命題は、同じ多様体の上で計量を変えたときの主張である。
+順序 $(M,\prec)$ は共形因子 $\Omega$ の情報をまったくもたないので、順序から決まり得るのは計量そのものではなく、高々共形類までである。
+
+\subsection{共形等長写像と HKMM 定理}
+
+次に、二つの異なる時空の間で、順序が同じであることと幾何が同じであることの関係を考える。
+
+\Definition{未来識別性・過去識別性（Hawking--Ellis~\cite{HE}, \S~6.4; Surya~\cite{Surya}, \S~2）}{
+\label{def:distinguishing}
+時空 $(M,g)$ において、任意の $p,q\in M$ に対して $I^{+}(p)=I^{+}(q)\Rightarrow p=q$ が成り立つとき\textbf{未来識別的}、
+$I^{-}(p)=I^{-}(q)\Rightarrow p=q$ が成り立つとき\textbf{過去識別的}という。
+}
+
+\Definition{先行関係を保つ全単射}{
+\label{def:chrono-bijection}
+二つの時空 $(M_1,g_1)$、$(M_2,g_2)$ の時間的先行関係を $\chron_1$、$\chron_2$ とする。
+全単射 $f:M_1\to M_2$ が
+\[
+  \text{任意の } p,q\in M_1 \text{ に対して}\qquad
+  p\chron_1 q\iff f(p)\chron_2 f(q)
+\]
+を満たすとき、$f$ を\textbf{時間的先行関係を保つ全単射}（chronological bijection）という。
+$\chron$ を $\prec$ に置き換えたものを\textbf{因果的先行関係を保つ全単射}（causal bijection）という。
+ここでは $f$ の連続性や滑らかさは仮定しない。
+}
+
+\Definition{共形等長写像}{
+\label{def:conformal-isometry}
+微分同相写像 $f:M_1\to M_2$ が、正値の滑らかな関数 $\Omega$ に対して $f^{*}g_2=\Omega^2g_1$、すなわち
+\[
+  \text{任意の } p\in M_1,\ v,w\in T_pM_1 \text{ に対して}\qquad
+  g_2\bigl(df_p(v),df_p(w)\bigr)=\Omega(p)^2g_1(v,w)
+\]
+を満たすとき、$f$ を\textbf{共形等長写像}（conformal isometry）という~\cite{Surya}。
+このような $f$ が存在するとき、二つの時空は\textbf{共形等長}であるという。
+さらに、未来向き因果的ベクトル $v$ に対して $df_p(v)$ が常に未来向きであるとき、$f$ は\textbf{時間向きを保つ}という。
+}
+
+共形等長写像であるだけでは、未来と過去を入れ替える場合がある（たとえば Minkowski 時空の時間反転 $t\mapsto-t$ は等長写像である）。
+そのため、先行関係を保つことを示すには、時間向きを保つという条件が必要である。
+
+\Proposition{時間向きを保つ共形等長写像は先行関係を保つ}{
+\label{prop:conf-iso-order}
+$f:M_1\to M_2$ が時間向きを保つ共形等長写像ならば、任意の $p,q\in M_1$ に対して
+\[
+  p\chron_1 q\iff f(p)\chron_2 f(q),\qquad
+  p\prec_1 q\iff f(p)\prec_2 f(q)
+\]
+が成り立つ。特に $f$ は時間的先行関係を保つ全単射であり、因果的先行関係を保つ全単射でもある。
+}
+\Proof{
+定義から $g_2(df_p(v),df_p(v))=\Omega(p)^2g_1(v,v)$ であり $\Omega(p)^2>0$ なので、$df_p$ は時間的・光的・空間的の分類を保つ。
+また $df_p$ は線形同型（$f$ は微分同相）である。
+
+まず $f^{-1}$ も時間向きを保つ共形等長写像であることを示す。
+$(f^{-1})^{*}g_1=(\Omega\circ f^{-1})^{-2}g_2$ であるから $f^{-1}$ は共形等長写像である。
+$w\in T_{f(p)}M_2$ を未来向き因果的とし、$v:=(df_p)^{-1}(w)$ とおく。
+$v$ は因果的である。$v$ が過去向きならば $-v$ は未来向きであり、$df_p(-v)=-w$ は未来向きとなるが、
+$w$ と $-w$ がともに未来向きであることはない（$g_2(w,X)$ と $g_2(-w,X)$ の符号は逆）。
+よって $v$ は未来向きであり、$f^{-1}$ も時間向きを保つ。
+
+($\Rightarrow$) $p\chron_1 q$ とし、$\gamma$ を $p$ から $q$ への未来向き時間的曲線とする。
+$f$ は滑らかなので $f\circ\gamma$ は区分的に滑らかな曲線であり、その接ベクトル $df(\dot\gamma)$ は未来向き時間的である。
+よって $f(p)\chron_2 f(q)$ である。
+$\prec$ については、$p=q$ なら $f(p)=f(q)$ であり、そうでなければ未来向き因果曲線について同じ議論をすればよい
+（$df$ は線形同型なので $\dot\gamma\neq0$ も保たれる）。
+($\Leftarrow$) 同じ議論を $f^{-1}$ に適用すればよい。
+}
+
+HKMM 定理は、適当な仮定のもとでこの命題の逆が成り立つことを述べる。
+すなわち、順序が同じであれば幾何は共形因子を除いて同じである。
+本論文ではこの定理の証明は行わず、論文~\cite{HKM,Malament} の結果を、Surya のレビュー~\cite{Surya}（\S~2、Theorem~1）の形で引用する。
+
+\Theorem{Hawking--King--McCarthy--Malament 定理~\cite{HKM,Malament}}{
+\label{thm:hkmm}
+$d>2$ とする。
+二つの $d$ 次元時空 $(M_1,g_1)$、$(M_2,g_2)$ がともに未来識別的かつ過去識別的であり、
+両者の間に時間的先行関係を保つ全単射 $f:M_1\to M_2$ が存在するならば、
+$(M_1,g_1)$ と $(M_2,g_2)$ は共形等長である。
+}
+
+Surya~\cite{Surya} によれば、Hawking--King--McCarthy~\cite{HKM} は強い因果性をもつ時空についてこれを示し、
+Malament~\cite{Malament} が未来識別的かつ過去識別的な時空に一般化した。
+上の形は時空が共形等長であること（共形等長写像の存在）を述べるものであるが、
+Meyer~\cite{Meyer}（第 I 章、pp.~6--7）の要約によれば、二つの論文の結果を合わせると、
+先行関係を保つ全単射 $f$ 自身が同相写像となり、さらに滑らかな共形等長写像となる。
+命題~\ref{prop:conf-iso-order}（共形等長写像 $\Rightarrow$ 先行関係を保つ全単射）は、この定理の逆向きにあたる。%
+\footnote{条件 $d>2$ は Surya~\cite{Surya}（\S~2）に従う。
+$d=2$ では、時間的先行関係を保つ全単射 $f$ 自身が共形等長写像になるとは限らない。
+たとえば 2 次元 Minkowski 時空の零座標 $u=t-x,\ v=t+x$ では
+$p\chron q \iff \Delta u>0$ かつ $\Delta v>0$ であるから、
+$f(u,v)=(u^3,v)$ は時間的先行関係を保つ全単射である。
+しかし $f^{-1}(u,v)=(u^{1/3},v)$ は $u=0$ で滑らかでないので、$f$ は共形等長写像ではない。
+本論文の数値実験は $d=2$ も扱うが、そこで用いるのは第\ref{sec:causal-curve}節の Minkowski 時空の因果関係と、それから定まる円柱時空の因果関係（第\ref{ch:expC}章）だけであり、この定理には依存しない。}
+
+この定理により、$d>2$ の未来・過去識別的な時空では、時間的先行関係の構造から、微分同相による同一視を除いて計量の共形類が決まる。
+概念的には $(M,\chron)\Rightarrow[g]$ と表せる。
+さらに Surya~\cite{Surya} によれば、Levichev は因果的先行関係を保つ全単射が時間的先行関係も保つことを示しており、
+上の定理の「時間的」を「因果的」に置き換えることができる。
+したがって、因果集合理論で基本となる因果的順序についても、概念的に $(M,\prec)\Rightarrow[g]$ とみなせる。
+
+% =====================================================================
+\section{体積要素による共形因子の決定}
+\label{sec:volume}
+% =====================================================================
+
+前節の結果を整理すると、次のようになる。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item 同じ多様体の上で計量を共形変換しても、因果関係は変わらない（命題~\ref{prop:conformal-causal}）。
+  \item $d>2$ の未来・過去識別的な時空では、因果構造から計量の共形類が決まる（定理~\ref{thm:hkmm}）。
+  \item したがって、(2) の条件を満たす時空では、因果構造から決まるのはちょうど共形類までであり、共形因子 $\Omega$ は決まらない（(1) より、$\Omega$ を変えても因果構造は同じだから）。
+\end{enumerate}
+本節では、この残された $\Omega$ を時空の体積が補うことを見る。
+
+\Definition{時空の体積要素（Hawking--Ellis~\cite{HE}, \S~2.8）}{
+\label{def:volume}
+$d$ 次元時空 $(M,g)$ の\textbf{体積要素}を、局所座標 $(x^0,\ldots,x^{d-1})$ において
+\[
+dV_g:=\sqrt{-\det(g_{\mu\nu})}\,d^dx
+\]
+で定め、領域 $U\subset M$ の体積を $\operatorname{Vol}_g(U):=\int_U dV_g$ とする。
+}
+
+$\sqrt{-\det(g_{\mu\nu})}$ と $d^dx$ は座標変換でヤコビ行列式の絶対値の分だけ互いに逆に変化するので、$dV_g$ は座標の取り方によらない。
+Minkowski 時空では直交座標で $\det(\eta_{\mu\nu})=-1$ であるから $dV_\eta=d^dx$ であり、
+体積は通常の $d$ 次元の体積に一致する。
+後の章で因果ダイヤモンドに「一様に」点を生成するというときの一様性は、この体積に関するものである。
+
+共形変換 $\hat g=\Omega^2g$ では、$d\times d$ 行列の各成分が $\Omega^2$ 倍されるので
+$\det(\hat g_{\mu\nu})=\Omega^{2d}\det(g_{\mu\nu})$ であり、
+\[
+dV_{\hat g}=\Omega^d\,dV_g
+\]
+となる。
+すなわち、順序は $\Omega$ を知らないが、体積は $\Omega$ を知っている。
+実際、同じ共形類の二つの計量 $g$、$\hat g=\Omega^2g$ が $dV_g=dV_{\hat g}$ を満たせば、$\Omega^d=1$、$\Omega>0$ より $\Omega=1$ であり、$\hat g=g$ となる。
+したがって、共形類 $[g]$ と体積要素 $dV_g$ を合わせれば計量が決まり、ローレンツ時空の幾何は概念的に
+\[
+\boxed{
+\text{Causal Structure}
++
+\text{Volume Element}
+=
+\text{Lorentzian Geometry}
+}
+\]
+と表せる~\cite{Surya}。
+4 次元では計量の独立成分 $10$ 個のうち、共形因子 $1$ 個を除く $9$ 個分を因果構造が決めることから、
+Finkelstein はこれを「因果構造は計量の $9/10$ である」と表現した（Surya~\cite{Surya}, \S~2 による）。
+
+第\ref{ch:causet}章では、この考えを離散的に実現するものとして因果集合を導入する。
+そこでは因果構造は順序（Order）、体積は要素の数（Number）によって表される。

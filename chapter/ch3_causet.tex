@@ -1,0 +1,724 @@
+% =====================================================================
+\chapter{因果集合の定義}
+\label{ch:causet}
+% =====================================================================
+第\ref{ch:continuum}章では、連続時空の因果構造と体積要素を合わせるとローレンツ幾何が決まることを見た。
+本章では、因果構造を順序に、体積を要素数に対応させるという因果集合理論の考え方を、
+局所有限な半順序集合として定式化し、因果集合と連続時空との対応を述べる。
+
+後の章では、因果集合の順序構造から次元を定める（第\ref{sec:order-number}節）。
+本論文では、これを点を多く含む比較的大きい因果集合（第\ref{ch:expA}章）、
+点を数個しか含まない小規模な因果集合（第\ref{ch:expB}章）、
+円柱時空の因果集合（第\ref{ch:expC}章）に適用する。
+本章では、そのために必要な定義、
+すなわち因果集合、related な要素対や chain といった順序だけから定まる概念、
+および連続時空から因果集合を作る方法を準備する。
+
+本章の内容は先行研究の整理である。
+因果集合理論は Bombelli、Lee、Meyer、Sorkin~\cite{BLMS} によって提案された。
+本章の記述は主に Surya のレビュー論文~\cite{Surya} に基づき、
+因果集合の定義、chain、link、Hasse 図、Poisson sprinkling、忠実埋め込みは \cite{Surya} に従う。
+Poisson sprinkling が Lorentz 対称性と両立することを示した
+Bombelli、Henson、Sorkin~\cite{BHS} の結果は、\cite{Surya} を通して引用する。
+数値実験で用いる点数 $N$ を固定した一様生成は Meyer~\cite{Meyer} のモデルである。
+第\ref{ch:expB}章で用いる Poisson 過程の標準的な性質は、
+第\ref{sec:sprinkling}節にまとめる。
+
+第\ref{sec:discrete-part}節では、連続時空を前提とせずに因果集合を定義し、
+chain、link、Hasse 図を導入する。
+第\ref{sec:correspondence}節では、連続時空との対応を、
+連続から離散へ（Poisson sprinkling）と離散から連続へ（忠実埋め込み）の二つの向きに分けて述べる。
+第\ref{sec:order-number}節では、順序と要素数から次元を定める二段階の論理を整理し、
+第\ref{ch:dimension}章につなげる。
+
+% =====================================================================
+\section{因果集合：離散的な順序構造}
+\label{sec:discrete-part}
+% =====================================================================
+本節では、連続時空を前提とせず、
+離散的な点の集合に順序を与えるものとして因果集合を定義する。
+
+% =====================================================================
+\subsection{因果性と離散性}
+\label{sec:causality-discreteness}
+% =====================================================================
+
+因果集合理論では、
+時空の基本構造として
+\textbf{因果性}
+（causality）
+と
+\textbf{離散性}
+（discreteness）
+を採用する
+\cite{Surya}。
+
+因果性は、事象間の因果的な先行関係を
+順序として表すことによって実現される。
+一方、離散性は、時空そのものが根源的には
+離散的な要素から構成されているという仮定である。
+
+\begin{RemarkBox}
+
+\textbf{因果集合理論における離散性}\quad
+
+ここでいう離散性は、連続時空を数値計算のために
+格子状に分割することを意味しない。
+因果集合理論では離散構造そのものを基本とし、連続時空はその巨視的な近似として現れると考える。
+この離散性は、次節で導入する局所有限性によって表される。
+
+\end{RemarkBox}
+
+
+% =====================================================================
+\subsection{因果集合の定義}
+\label{sec:causet-def}
+% =====================================================================
+
+集合 $C$ と、その要素間の因果的な先行関係を表す二項関係 $\prec$ を考える。
+以下の定義は Surya~\cite{Surya} に従う。
+
+\Definition{未来集合と過去集合(Surya~\cite{Surya}, \S~3)}{
+二項関係 $\prec$ をもつ集合 $C$ の要素 $x\in C$ に対して
+\[
+  \operatorname{Fut}(x)
+  :=
+  \{y\in C\mid x\prec y,\ x\neq y\},
+  \qquad
+  \operatorname{Past}(x)
+  :=
+  \{y\in C\mid y\prec x,\ x\neq y\}
+\]
+を、それぞれ $x$ の
+\textbf{未来集合}
+（future set）、
+\textbf{過去集合}
+（past set）
+という。
+}
+
+\Definition{順序区間(Surya~\cite{Surya}, \S~3)}{
+二要素 $x,y\in C$ に対して
+\[
+  I[x,y]
+  :=
+  \operatorname{Fut}(x)
+  \cap
+  \operatorname{Past}(y)
+\]
+を
+\textbf{順序区間}（order interval）という。
+すなわち
+\[
+  I[x,y]
+  =
+  \{z\in C\mid x\prec z\prec y,\ z\neq x,\ z\neq y\}.
+\]
+}
+
+\Definition{因果集合(Surya~\cite{Surya}, \S~3)}{
+集合 $C$ とその上の二項関係 $\prec$ の組
+\[
+  (C,\prec)
+\]
+が次の三条件を満たすとき、
+$(C,\prec)$ を\textbf{因果集合}（causal set）という。
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+
+  \item \textbf{非巡回性}（acyclicity）
+  \[
+    x\prec y,\qquad
+    y\prec x
+    \quad\Longrightarrow\quad
+    x=y,
+    \qquad\forall\,x,y\in C.
+  \]
+
+  \item \textbf{推移性}（transitivity）
+  \[
+    x\prec y,\qquad
+    y\prec z
+    \quad\Longrightarrow\quad
+    x\prec z,
+    \qquad\forall\,x,y,z\in C.
+  \]
+
+  \item \textbf{局所有限性}（local finiteness）
+  \[
+    |I[x,y]|<\infty,
+    \qquad\forall\,x,y\in C.
+  \]
+
+\end{enumerate}
+}
+
+非巡回性と推移性は因果的な順序構造を表し、
+局所有限性は因果集合の離散性を表している。
+局所有限性は、順序区間が有限集合であることを要求している。
+
+上の非巡回性は、$x\prec x$ を排除しないが、要求もしない。
+本論文では、反射性 $x\prec x$ を因果集合の条件としては課さない。
+一方、第\ref{ch:continuum}章の因果的先行関係は $p\prec p$ を満たすので、
+連続時空から作る因果集合（第\ref{sec:sprinkling}節）では $x\prec x$ が成り立つ。
+上の未来集合・過去集合・順序区間は要素 $x$ 自身を含めない（排他的な）形で定めており、
+以下の related、chain、link もすべて異なる要素について定める。
+したがって、以下の議論は $x\prec x$ を認めるかどうかによらない。
+
+順序区間 $I[x,y]$ は、第\ref{sec:causal-curve}節の因果ダイヤモンド $A[p,q]$ の離散的な対応物である。
+ただし、両者の定め方には二つの違いがある。
+第一に、$A[p,q]$ は時間的先行関係 $\chron$ で、$I[x,y]$ は因果的先行関係 $\prec$ で定義される。
+第二に、$A[p,q]$ は $p\chron q$ を満たす二点についてだけ定義したが、
+$I[x,y]$ は $x\prec y$ を条件とせず、任意の二要素について定義している。
+後者は意図的なものである。
+$x\prec y$ が成り立たないとき、もし $z\in I[x,y]$ があれば
+$x\prec z\prec y$ と推移性から $x\prec y$ となって矛盾するので、$I[x,y]=\emptyset$ である。
+したがって、条件を課さなくても余分な区間は現れず、
+局所有限性を「任意の $x,y\in C$ について」という一つの条件で書くことができる。
+連続時空でも、$p\chron q$ でなければ同じ理由で $I^{+}(p)\cap I^{-}(q)=\emptyset$ であるから、
+第二の違いは実質的なものではない。
+第一の違いも、sprinkling では二点が光的に離れる確率が $0$ なので、
+数値実験の結果に影響しない。
+
+% =====================================================================
+\subsection{Chain、link と Hasse 図}
+\label{sec:chain-link}
+% =====================================================================
+
+因果集合では、座標や計量ではなく、順序関係 $\prec$ が基本的なデータである。
+そこで、順序関係のみから定義される基本的な概念を導入する。
+
+\Definition{related と unrelated(Surya~\cite{Surya}, Appendix~A)}{
+因果集合 $(C,\prec)$ の異なる二要素
+$x,y\in C$ に対して
+\[
+  x\prec y
+  \qquad\text{または}\qquad
+  y\prec x
+\]
+のいずれかが成り立つとき、$x$ と $y$ は\textbf{related}であるという。
+
+一方、
+\[
+  x\nprec y,
+  \qquad\text{かつ}\qquad
+  y\nprec x
+\]
+であるとき、$x$ と $y$ は\textbf{unrelated}であるという。
+}
+
+related な二要素は、連続時空における因果的に関連した二事象に対応する。
+
+\Definition{chain(Surya~\cite{Surya}, Appendix~A)}{
+因果集合 $(C,\prec)$ の異なる要素 $x_1,\dots,x_k$ が
+\[
+  x_1 \prec x_2 \prec \cdots \prec x_k
+\]
+を満たすとき、集合 $\{x_1,\dots,x_k\}$ を \textbf{$k$-chain} という。
+要素数を特に指定しない場合には単に \textbf{chain} と呼ぶ。
+}
+
+$k$-chain の要素数は $k$ である。
+なお Surya~\cite{Surya} は $k$-chain の長さ（length）を $k-2$ と定義しているが、
+本論文では混乱を避けるため、chain の「長さ」という語は用いず、
+必要なときは要素数 $k$ で表す。
+
+chain に含まれる任意の二要素は互いに related である。
+
+第\ref{ch:dimension}章では、$k$-chain の個数を時空次元を推定するための順序不変量として用いる。
+
+\Definition{link(Surya~\cite{Surya}, \S~3, Appendix~A)}{
+因果集合 $(C,\prec)$ の異なる二要素 $x,y\in C$ が $x\prec y$ を満たし、
+さらに $x\prec z\prec y$ を満たす $x,y$ と異なる要素 $z\in C$ が存在しない、
+すなわち
+\[
+  x \prec y, \qquad I[x,y]=\emptyset
+\]
+が成り立つとき、$x$ と $y$ の関係を \textbf{link} という。
+}
+
+link は、
+推移性によって他の順序関係から導かれない
+最も直接的な順序関係である。
+
+\Definition{Hasse 図(Surya~\cite{Surya}, \S~3, Appendix~A)}{
+因果集合 $(C,\prec)$ の各要素を頂点として表し、
+link のみを辺として描いた図を
+\textbf{Hasse 図}
+（Hasse diagram）
+という。
+
+推移性によって得られる順序関係は辺として直接描かない。
+}
+
+例えば
+\[
+  C=\{a,b,c,d\}
+\]
+について
+\[
+  a\prec b,\qquad
+  a\prec c,\qquad
+  b\prec d,\qquad
+  c\prec d
+\]
+とする。
+このとき推移性から
+\[
+  a\prec d
+\]
+も成り立つが、$a$ と $d$ の間には他の要素が存在するため、
+$a$ と $d$ は link ではない。
+
+この因果集合の Hasse 図を
+図~\ref{fig:hasse-example} に示す。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/hasse_example.pdf}
+  \caption{
+    因果集合 $C=\{a,b,c,d\}$ の Hasse 図。
+    $a\prec b$、$a\prec c$、$b\prec d$、$c\prec d$ が
+    link として描かれている。
+    推移性から $a\prec d$ も成り立つが、
+    link ではないため直接の辺としては描かれない。
+  }
+  \label{fig:hasse-example}
+\end{figure}
+
+Hasse 図では link のみを明示的に描くが、
+link と推移性から因果集合全体の順序関係を復元することができる。
+
+% =====================================================================
+\section{連続時空との対応}
+\label{sec:correspondence}
+% =====================================================================
+第\ref{sec:discrete-part}節では、連続時空を前提とせず、
+離散的な点の集合に順序を与えるものとして因果集合を定義した。
+本節では出発点が異なる。
+出発点にあるのは連続時空 $(M,g)$ であり、その因果構造と体積測度は、すでに与えられている。
+以下、$(M,g)$ は時間向き付けられた因果的時空（定義~\ref{def:causal-spacetime}）とし、
+定義~\ref{def:precedence-general} の因果的先行関係を $\prec_M$、
+体積要素（定義~\ref{def:volume}）が定める測度を $\mathrm{Vol}_g$ と書く。
+定義は一般の時空について述べる。本論文の数値実験で用いる $(M,g)$ は、Minkowski 時空と円柱時空（第\ref{ch:expC}章）である。
+Minkowski 時空では $\prec_M$ は定義~\ref{def:precedence} の $\prec$ に一致し、$\mathrm{Vol}_g$ は通常の体積 $d^dx$ である。
+
+連続時空と因果集合の関係には、次の二つの向きがある。
+\begin{itemize}
+  \item \textbf{連続から離散へ（Poisson sprinkling）.}
+  $(M,g)$ に点をランダムに配置し、$\prec_M$ を点集合に制限して因果集合を得る。
+  この操作は確率的であり、同じ $(M,g)$ から異なる因果集合が得られる。
+  第\ref{sec:sprinkling}節で述べる。
+  \item \textbf{離散から連続へ（忠実埋め込み）.}
+  因果集合 $C$ が $(M,g)$ で近似されるとは、
+  $C$ が上の操作で $(M,g)$ から高い確率で得られるものであることをいう。
+  これは $C$ と $(M,g)$ の間の関係を定めるものであり、
+  $C$ から $(M,g)$ を構成する手続きではない。
+  第\ref{sec:embedding}節で述べる。
+\end{itemize}
+後者の定義は前者に依存するので、前者から述べる。
+両者は一対一対応ではない（第\ref{sec:embedding}節）。
+
+% =====================================================================
+\subsection{Poisson sprinkling（連続から離散へ）}
+\label{sec:sprinkling}
+% =====================================================================
+連続時空から因果集合を作る標準的な方法が
+\textbf{Poisson sprinkling}
+である
+\cite{Surya}。
+以下、点を配置する領域は体積有限なものに限る。
+
+\Definition{Poisson sprinkling(Surya~\cite{Surya}, \S~3)}{
+ローレンツ時空 $(M,g)$ 上に、体積測度に関して一様に、密度 $\rho_c>0$ で点をランダムに選ぶ。
+体積 $V=\mathrm{Vol}_g(U)$ をもつ領域 $U\subset M$ に
+含まれる点の個数を $N(U)$ とする。
+$N(U)$ が
+\[
+  P\bigl(N(U)=n\bigr)
+  =
+  \frac{(\rho_cV)^n}{n!}\,e^{-\rho_cV}
+  \qquad(n=0,1,2,\dots)
+\]
+という Poisson 分布に従うように点を配置する操作を\textbf{Poisson sprinkling}という。
+ここで $P\bigl(N(U)=n\bigr)$ は、同じ領域 $U$ に対して sprinkling を繰り返したとき、
+$U$ にちょうど $n$ 個の点が含まれる確率を表す。
+}
+
+「ランダムに選ぶ」は、Poisson 過程としての標準的な意味で用いる。
+すなわち上の分布に加えて、互いに素な領域 $U_1,\dots,U_m$ に含まれる点数
+$N(U_1),\dots,N(U_m)$ は互いに独立であるとする（Last--Penrose~\cite{LastPenrose}, 定義~3.1）。
+後で述べる部分領域への制限の性質は、この独立性による。
+
+命題~\ref{prop:poisson-stats} で、この分布から点数の期待値とゆらぎを求める。
+
+\Proposition{Poisson 分布の性質}{
+領域 $U$ を固定し、$V:=\mathrm{Vol}_g(U)$ とおく。
+$N(U)$ の関数 $f(N(U))$ の期待値を
+\[
+  \langle f(N(U))\rangle:=\sum_{n=0}^{\infty}f(n)\,P\bigl(N(U)=n\bigr)
+\]
+で定める。$f(n)=n$ の場合が期待値 $\langle N(U)\rangle$ である。
+また、分散、ゆらぎ（標準偏差）、相対ゆらぎを
+\[
+  \operatorname{Var}\bigl(N(U)\bigr):=\bigl\langle\bigl(N(U)-\langle N(U)\rangle\bigr)^2\bigr\rangle,
+  \qquad
+  \delta N(U):=\sqrt{\operatorname{Var}\bigl(N(U)\bigr)},
+  \qquad
+  \frac{\delta N(U)}{\langle N(U)\rangle}
+\]
+で定める。$\delta N(U)$ は $N(U)$ が期待値のまわりでばらつく大きさを表し、
+相対ゆらぎはそれを期待値に対する割合で表したものである。
+これらは、同じ領域 $U$ について sprinkling を繰り返したときの平均であり、
+領域を取り替えたときの平均ではない。
+このとき次が成り立つ。
+
+\begin{enumerate}[label=(\arabic*), ref=\arabic*, leftmargin=2.5em]
+  \item\label{item:poisson-mean}
+  \textbf{期待値}\quad $\langle N(U)\rangle=\rho_cV$
+  \item \textbf{分散}\quad $\operatorname{Var}\bigl(N(U)\bigr)=\rho_cV$
+  \item \textbf{ゆらぎ}\quad $\delta N(U)=\sqrt{\rho_cV}$
+  \item\label{item:poisson-relfluc}
+  \textbf{相対ゆらぎ}\quad
+  $\dfrac{\delta N(U)}{\langle N(U)\rangle}=\dfrac{1}{\sqrt{\rho_cV}}$
+\end{enumerate}
+}
+\label{prop:poisson-stats}
+
+\Proof{
+$\mu:=\rho_cV$ とおくと、定義より $P(N(U)=n)=e^{-\mu}\mu^n/n!$ である。
+
+\textbf{期待値.}\quad $n\ge1$ では $n/n!=1/(n-1)!$ なので
+\[
+  \langle N\rangle
+  =\sum_{n=0}^{\infty}n\,e^{-\mu}\frac{\mu^n}{n!}
+  =\mu e^{-\mu}\sum_{n=1}^{\infty}\frac{\mu^{n-1}}{(n-1)!}
+  =\mu e^{-\mu}e^{\mu}
+  =\mu.
+\]
+
+\textbf{分散.}\quad 同様に $n\ge2$ では $n(n-1)/n!=1/(n-2)!$ なので
+\[
+  \langle N(N-1)\rangle
+  =\sum_{n=2}^{\infty}n(n-1)\,e^{-\mu}\frac{\mu^n}{n!}
+  =\mu^2e^{-\mu}\sum_{n=2}^{\infty}\frac{\mu^{n-2}}{(n-2)!}
+  =\mu^2.
+\]
+よって $\langle N^2\rangle=\mu^2+\mu$ であり、
+\[
+  \operatorname{Var}(N)=\langle N^2\rangle-\langle N\rangle^2=\mu.
+\]
+
+\textbf{ゆらぎ.}\quad 上の分散より
+\[
+  \delta N=\sqrt{\operatorname{Var}(N)}=\sqrt{\mu}.
+\]
+
+\textbf{相対ゆらぎ.}\quad 上の期待値とゆらぎより
+\[
+  \frac{\delta N}{\langle N\rangle}=\frac{\sqrt{\mu}}{\mu}=\frac{1}{\sqrt{\mu}}.
+\]
+}
+
+密度 $\rho_c$ は確率的に変動する量ではなく、sprinkling という確率的な操作を特徴づける定数である。
+確率的なのは点配置（実現）の方であり、$\rho_c$ は命題~\ref{prop:poisson-stats} の (\ref{item:poisson-mean}) により、
+期待値を通して $\rho_c=\langle N(U)\rangle/\mathrm{Vol}_g(U)$ という意味をもつ。
+一つの実現に含まれる点数 $N(U)$ はこの期待値と一般には一致せず、
+そのまわりで標準偏差 $\sqrt{\rho_cV}$ 程度ゆらぐ。
+(\ref{item:poisson-relfluc}) より、$\rho_cV\gg1$ の領域では相対ゆらぎは小さい。
+したがって「点が一様に分布する」とは、一つの実現が一様であるという意味ではなく、
+期待密度がどこでも一定値 $\rho_c$ であるという意味である。
+本論文では、要素数と体積の対応 $N\sim\rho_cV$ を、
+期待値が $\rho_cV$ に等しく相対ゆらぎが小さいという意味で用いる。
+なお、Poisson 分布は $\langle N\rangle=\rho_cV$ を満たす分布の唯一の選択ではない~\cite{Surya}。
+
+sprinkling で選ばれた一つの点配置（実現）に $\prec_M$ を制限したものを、
+因果集合の実現という。
+実現全体の集合を $\mathcal C(M,\rho_c)$ と書く。
+個々の因果集合は実現であり、平均は $\mathcal C(M,\rho_c)$ 全体についてとる~\cite{Surya}。
+その模式例（一つの実現）を図~\ref{fig:sprinkling-example} に示す。
+図~\ref{fig:sprinkling-example}(a) において、
+要素 $e$ の未来に位置するのは $e$ の未来光円錐の内部にある要素 $g, j$ のみであり、
+光円錐の外にある $d$ は $e$ と順序関係を持たない。
+また、$e \prec j$ は link ではないが、$e \prec g \prec j$ から推移性により従う。
+このように順序関係は link のみから復元できるため、
+Hasse 図は因果集合のもつ情報をすべて保持している。
+図~\ref{fig:sprinkling-example}(b) では座標の情報は用いられず、
+各要素の高さも順序関係のみから決まる。
+例えば $d$ は (a) では $e$ より大きな時間座標をもつが、
+(b) では $e$ と同じ高さに置かれる。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/sprinkling_hasse.pdf}
+  \caption{
+    (a) 2次元 Minkowski 時空の因果ダイヤモンド $A[p,q]$ 内の点集合
+    （sprinkling の模式例）と、その間の link（灰色の線）。
+    白抜きの点が要素 $e$、網掛けが $e$ の未来光円錐と $A[p,q]$ の共通部分、
+    青い点がその内部にある要素を表す。
+    (b) (a) から得られる因果集合の Hasse 図。
+    横位置は (a) と共通にとり、
+    各要素の高さは、その要素を最大元とする最長 chain の要素数で決めている。
+  }
+  \label{fig:sprinkling-example}
+\end{figure}
+
+Poisson sprinkling が用いられるもう一つの重要な理由は、
+規則格子のように特定の方向や慣性系を選ばないことである。
+Lorentz boost は体積を保つので、
+離散化が Lorentz 対称性と両立するためには、
+どの慣性系から見ても、十分大きな任意の領域で $N \sim \rho_c V$ が
+成り立っていなければならない。
+規則格子と Poisson sprinkling の Lorentz boost に対する違いを
+図~\ref{fig:lattice_vs_poisson_boost} に示す。
+規則格子を boost した系で見ると、
+体積が大きいにもかかわらず要素を一つも含まない因果ダイヤモンドが現れる
+（図~\ref{fig:lattice_vs_poisson_boost} 上段右の灰色の領域）。
+この領域は元の系では null 方向に細長く伸びた帯であり、
+格子点の列の隙間に収まっている。
+すなわち規則格子では、格子が静止して見える慣性系が特別な系として選ばれてしまう
+~\cite{Surya}。
+一方、Poisson sprinkling では、任意の領域 $U$ について $N(U)$ は
+平均 $\rho_c\mathrm{Vol}_g(U)$ の Poisson 分布に従い、
+この分布は $\mathrm{Vol}_g(U)$ のみで決まる。
+boost $\Lambda$ は体積を保つので $\mathrm{Vol}_g(\Lambda U)=\mathrm{Vol}_g(U)$ であり、
+$N(\Lambda U)$ と $N(U)$ は同じ分布に従う。
+すなわち、boost した点配置でも、各領域の点数は同じ密度 $\rho_c$ の Poisson 分布に従う。
+ここでの確率は、sprinkling を繰り返したときの実現についてのものである。
+図~\ref{fig:lattice_vs_poisson_boost} 下段は、この分布からの一つの実現を boost した例である。
+灰色の領域では $\langle N\rangle=\rho_cV\simeq10$ であり、
+この実現の要素数は $N=11$ である。
+期待値との差 $|N-\langle N\rangle|\simeq1$ は、
+ゆらぎ $\delta N=\sqrt{\rho_cV}\simeq3$ より小さい。
+さらに Bombelli, Henson, Sorkin は、Poisson sprinkling の各実現から
+Lorentz 変換と整合的に特定の時間的方向を選び出す可測な規則は
+存在しないことを示した~\cite{Surya,BHS}。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/lattice_vs_poisson_boost.pdf}
+  \caption{
+    規則格子（上段）と Poisson sprinkling（下段）に
+    速度 $v = 0.7$ の Lorentz boost を施した結果。
+    両者は同じ密度 $\rho_c$ で広い領域に点を配置し、
+    boost の前後で同じ表示窓に切り出している。
+    灰色の領域は boost 後の系における因果ダイヤモンドであり、
+    その体積は $\rho_c V \simeq 10$ に相当する。
+    規則格子ではこの領域に要素が一つも含まれない（$N = 0$）のに対し、
+    Poisson sprinkling の一つの実現では $N = 11$ 個の要素が含まれる。
+    期待値からの差は標準偏差 $\sqrt{\rho_cV}\simeq3$ より小さい。
+  }
+  \label{fig:lattice_vs_poisson_boost}
+\end{figure}
+
+このように、Poisson sprinkling は体積と要素数の対応を実現すると同時に、
+Lorentz 対称性と両立する離散化を与える。
+
+本論文の数値実験では、次の二つの生成方法を用いる。
+第\ref{ch:expA}章と第\ref{ch:expC}章の数値実験、および第\ref{ch:expB}章の数値実験の一部（実験 B1）では、
+有限体積の領域 $U$ 上に $N$ 個の点を一様かつ独立に生成する。
+これは Meyer~\cite{Meyer}（第 III 章 "Uniform distribution"、pp.~38--40）が、
+有限体積の多様体に対する一様な過程として用いたモデルである。
+このとき、固定した部分領域 $A\subset U$ に入る点数は、
+成功確率 $\mathrm{Vol}_g(A)/V$ の二項分布 $\mathrm{Bin}\bigl(N,\ \mathrm{Vol}_g(A)/V\bigr)$ に従い、
+$N$ と $V$ を無限大にして $N/V$ を一定に保つ極限で Poisson 分布になる。
+この生成では密度 $\rho_c$ は与えず、領域の体積 $V$ と点数 $N$ だけを与える。
+実効的な密度は $N/V$ であり、平均は、この固定した $N$ での生成を繰り返した実現についてとる。
+
+第\ref{ch:expB}章では、これに加えて、点数そのものがゆらぐ場合も扱う。
+すなわち、点数 $n$ を平均 $\mu$ の Poisson 分布から選び、
+その $n$ 個の点を領域上に一様かつ独立に生成する。
+Poisson sprinkling を点数 $n$ で条件づけると $n$ 個の一様独立な点になるので
+（Poisson 過程の標準的な性質。Last--Penrose~\cite{LastPenrose}, 命題~3.8）、
+この生成は平均点数 $\mu=\rho_cV$ の Poisson sprinkling と同じ分布に従う。
+同じ性質から、点数 $N$ を固定した一様生成は、Poisson sprinkling を点数 $N$ で条件づけたものに等しい。
+
+さらに、次の性質も用いる（Last--Penrose~\cite{LastPenrose}, 定理~5.2）。
+Poisson sprinkling で得た点のうち、部分領域 $U'\subset U$ に入るものだけを取り出すと、
+それは $U'$ 上の密度 $\rho_c$ の Poisson sprinkling と同じ分布に従う。
+したがって、大きな領域に一度 sprinkling し、その中の小さな因果ダイヤモンドを取り出して調べることと、
+小さな因果ダイヤモンドに直接 sprinkling することは、
+一つの大きさについての平均をとる限り、同じ結果を与える。
+ただし、大きさの異なる入れ子の部分領域どうしは同じ点を共有するので、
+大きさの異なる結果どうしは独立ではない。
+この性質は、第\ref{ch:expB}章で先行研究の入れ子の部分ダイヤモンドと本論文の設定を結びつけるのに用いる。
+
+% =====================================================================
+\subsection{忠実埋め込みと manifold-like causal set（離散から連続へ）}
+\label{sec:embedding}
+% =====================================================================
+
+前節の Poisson sprinkling を用いて、
+因果集合がどのような意味でローレンツ時空 $(M,g)$ を近似するのかを定義する。
+因果集合 $(C,\prec)$ から時空 $(M,g)$ への単射
+\[
+  \Phi:C\longrightarrow M
+\]
+が、任意の異なる $x,y\in C$ に対して
+\[
+  x\prec y
+  \quad\Longleftrightarrow\quad
+  \Phi(x)\prec_M\Phi(y)
+\]
+を満たすとき、$\Phi$ は因果集合の順序関係を時空の因果構造に対応させる埋め込みである。
+
+しかし、この条件だけでは因果集合が時空幾何を十分に近似しているとはいえない。
+第\ref{ch:continuum}章（第\ref{sec:volume}節）で見たように、
+ローレンツ幾何の復元には因果構造に加えて体積情報も必要だからである。
+
+\Definition{忠実埋め込み(Surya~\cite{Surya}, \S~3)}{
+因果集合 $(C,\prec)$ からローレンツ時空 $(M,g)$ への因果順序を保存する埋め込み
+\[
+  \Phi:C\longrightarrow M
+\]
+を考える。
+$\Phi(C)$ が $(M,g)$ 上の密度 $\rho_c$ の Poisson sprinkling の典型的な実現であるとき、
+すなわち $C$ が、密度 $\rho_c$ の sprinkling によって $(M,g)$ から高い確率で得られるものであるとき、
+$\Phi$ を密度 $\rho_c$ の\textbf{忠実埋め込み}（faithful embedding）という。
+}
+
+このとき、領域 $U\subset M$ に写る $C$ の要素の個数は、
+Poisson sprinkling の点数として期待値 $\rho_c\mathrm{Vol}_g(U)$ のまわりでゆらぎ、
+その相対ゆらぎは $(\rho_c\mathrm{Vol}_g(U))^{-1/2}$ である
+（命題~\ref{prop:poisson-stats}）。
+これは確率的なばらつきの大きさであり、一つの $C$ の要素数が必ずこの範囲に収まることを意味しない。
+
+密度 $\rho_c$ の逆数
+\[
+  V_c:=\rho_c^{-1}
+\]
+は、一つの因果集合要素に対応する基本的な時空体積のスケールを表す。
+
+\Definition{manifold-like causal set(Surya~\cite{Surya}, \S~3, Appendix~A)}{
+因果集合 $C$ があるローレンツ時空 $(M,g)$ に適切な密度で忠実に埋め込まれるとき、
+$C$ を
+\textbf{manifold-like causal set}
+という。
+この対応を
+\[
+  C\sim(M,g)
+\]
+と表す。
+}
+ここでの $\sim$ は近似関係を表す記号であり、
+$N\sim\rho_cV$ の対応（第\ref{sec:sprinkling}節）とは別のものである。
+すべての因果集合が連続時空を近似できるわけではない。
+因果集合が manifold-like であることは、連続時空の幾何学量を因果集合に対応させるための前提条件である。
+
+\subsubsection*{「典型的な実現」の判定と本論文の解析}
+
+忠実埋め込みの定義に現れる「典型的な実現」「高い確率」について、
+本論文が参照した Surya~\cite{Surya} の記述では具体的な判定基準は与えられておらず、本論文でも与えない。
+それでも後の章で解析ができるのは、本論文が扱う問題がこの判定を必要としないからである。
+次の二つの問題を区別する。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em]
+  \item \textbf{判定の問題.}
+  任意に与えられた因果集合 $C$ について、それを忠実に埋め込めるローレンツ時空が存在するか、
+  存在するならどの時空かを判定する問題。
+  ここでは、$C$ が Poisson sprinkling の典型的な実現であるかを判定する基準が必要になる。
+  \item \textbf{復元の問題.}
+  背景時空を先に与え、そこから既知の確率分布に従って因果集合を生成し、
+  その順序構造から背景時空の次元をどの程度復元できるかを調べる問題。
+\end{enumerate}
+本論文が扱うのは (2) の復元の問題である。
+数値実験では、背景時空を次元 $d$ が既知の Minkowski 時空の因果ダイヤモンドとし、
+そこに Poisson sprinkling、または点数を固定した一様独立生成で点を配置する。
+各要素をその生成座標に写す写像は順序を保つ埋め込みであり、構成から与えられている。
+また、調べる対象は一つの因果集合が典型的かどうかではなく、
+生成した因果集合の集団における次元推定量の分布、
+すなわちその期待値、標準偏差、偏り、推定失敗率である。
+これらは生成に用いた確率分布について、数学的にも数値的にも評価できる。
+したがって、本論文の解析には、任意の因果集合について忠実埋め込みの存在や典型性を判定する一般的な基準は必要ない。
+
+ただし、(2) の設定で生成された因果集合であることは、
+個々の因果集合が背景時空の幾何学的な情報を十分に保持していることを意味しない。
+特に、要素を数個しか含まない因果集合は、どの次元の Minkowski 時空から生成しても
+同じ形（例えば関係のある二要素だけ）をとりうる（第\ref{ch:expB}章）。
+このような因果集合から得た推定値を、そのまま背景時空の次元の測定値とみなすことはできない。
+
+\begin{RemarkBox}
+
+\textbf{存在と一意性}\quad
+
+上の定義は、$C$ が $(M,g)$ で近似されるという関係を定めるものであり、
+$C$ から $(M,g)$ を構成する手続きではない。
+一つの $(M,g)$ からは多数の因果集合 $\mathcal C(M,\rho_c)$ が得られる。
+逆に、与えられた $C$ を密度 $\rho_c$ で忠実に埋め込める時空が、
+体積スケール $V_c=\rho_c^{-1}$ より小さいスケールの違いを除いて一意であるかどうかは
+Hauptvermutung と呼ばれる予想であり、完全な証明は得られていない~\cite{Surya}。
+したがって、連続時空と因果集合の対応は一対一対応ではない。
+本論文は (2) の復元の問題を扱うので、Hauptvermutung を仮定も使用もしない。
+
+\end{RemarkBox}
+
+\FloatBarrier
+% =====================================================================
+\section{Order + Number と幾何学量の復元}
+\label{sec:order-number}
+% =====================================================================
+ここまでに、
+連続時空から因果集合を作る操作（Poisson sprinkling）と、
+因果集合が連続時空で近似されるという関係（忠実埋め込み）を見た。
+そこでは、因果構造が順序に、体積が要素数に対応している。
+これは第\ref{sec:volume}節で見た
+「因果構造 $+$ 体積要素 $=$ ローレンツ幾何」を離散化した
+\[
+  \boxed{
+    \text{Order}
+    +
+    \text{Number}
+    \sim
+    \text{Lorentzian Geometry}
+  }
+\]
+という考え方~\cite{Surya} を、具体的に実現するものである。
+ここで Order は因果集合の順序関係、Number は要素数（時空体積に対応）を表す。
+ただし、第\ref{sec:embedding}節で定めたのは近似関係であり、
+因果集合から連続時空を一意に決める手続きではない。
+そこで本論文では、連続時空全体の復元ではなく、より限定した問題を扱う。
+すなわち、manifold-like な因果集合において、連続時空の個々の幾何学量（次元など）が、
+因果集合の順序と要素数のどのような量に対応するかを調べる。
+
+Surya~\cite{Surya} (\S~4) は、この問題に取り組む枠組みを
+geometric reconstruction と呼んでいる。
+本論文では、これを\textbf{幾何学量の復元}と呼ぶ。
+そこでは、manifold-like な因果集合において、
+連続時空の幾何学量（次元、距離、スカラー曲率など）に
+対応する順序不変量を探す。
+順序不変量とは、要素のラベル付けによらない因果集合上の量であり、
+sprinkling で得られる因果集合の集団における期待値が
+（適当な極限で）ある幾何学量に一致するとき、
+その幾何学量に対応するという~\cite{Surya}。
+本論文では、この枠組みの最も基本的な例として、時空次元を扱う。
+次元に対応する順序不変量には、related な要素対の個数や
+$k$-chain の個数があり、
+Myrheim--Meyer 型の次元推定量として Surya~\cite{Surya} (\S~4.1) に
+まとめられている。
+
+次元を定める論理は二段階からなる~\cite{Surya}。
+(i) 次元 $d$ の Minkowski 時空の因果ダイヤモンドに sprinkling した因果集合では、
+推定量 $E$ ごとに、順序不変量の期待値と要素数から作る比が
+$d$ だけの関数 $f_E(d)$ になる
+（Meyer~\cite{Meyer} の結果で、Surya~\cite{Surya} (\S~4.1) を通して引用する）。
+(ii) $f_E$ は $d\ge1$ で狭義単調減少であり（命題~\ref{prop:fE-monotone}）逆関数をもつので、
+$r_E(C)$ が $f_E(d)$（$d\ge1$）の値域に入る因果集合 $C$ に対して
+$d_E(C):=f_E^{-1}(r_E(C))$ と定める。
+ここで $r_E(C)$ は、同じ比を一つの因果集合 $C$ の順序不変量と要素数から計算した値である。
+具体的な推定量は第\ref{ch:dimension}章で定義する。
+
+(ii) は定義であり、$C$ が Minkowski 時空で近似できること
+（manifold-like であること）を主張しない。
+$d_E(C)$ が整数 $d$ に近いとは、
+$E$ で見る限り、$d$ 次元ダイヤモンドの sprinkling で期待される値に近い、
+という意味である~\cite{Surya}。
+逆に、$d_E(C)$ が整数 $d$ に近くても、$C$ が $d$ 次元の時空に忠実に埋め込まれることは保証されない。
+また、$E$ が異なれば $d_E(C)$ も異なりうる。
+
+本論文の数値実験は、第\ref{sec:embedding}節の (2) の復元の問題として (i) と (ii) を調べる。
+第\ref{ch:expA}章では、点を多く含む比較的大きい因果集合について (i) を既知の $d$ で検証し、
+(ii) で得た値が背景時空の次元 $d$ をどの程度正確に復元するかを調べる。
+第\ref{ch:expB}章では、点を数個しか含まない小規模な因果集合に (ii) を適用し、
+得られる値が背景時空の次元 $d$ からどのように、なぜずれるかを調べる。
+第\ref{ch:expC}章では、背景を円柱時空に変えて、(i) の期待値と (ii) の値が
+ダイヤモンドの大きさと円周の長さの比によってどう変わるかを調べる。
+小規模な因果集合で得られる値は、(ii) の定義による値であり、多様体としての次元とは区別して扱う。

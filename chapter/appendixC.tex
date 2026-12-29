@@ -1,0 +1,525 @@
+% =====================================================================
+\chapter{実験C の詳しい設定と理論}
+\label{app:expC}
+% =====================================================================
+
+本付録では、第\ref{ch:expC}章の数値実験 C（円柱時空の因果ダイヤモンド）について、
+本文の命題と定理の証明、実験の設定、乱数の種と計算環境、数値計算の詳細、実装の確認と解釈に用いた計算、および全条件の結果をまとめる。
+第\ref{sec:app-C-setup}節で実験の設定を、
+第\ref{sec:app-C-theory}節で本文の命題と定理の証明を、
+第\ref{sec:app-C-seed}節で乱数の種と計算環境を、
+第\ref{sec:app-C-numerics}節で数値計算の詳細を、
+第\ref{sec:app-C0}節で実験 C0 の詳細を、
+第\ref{sec:app-interp}節で第\ref{sec:C-interp}節の解釈に用いた計算の方法を、
+第\ref{sec:app-C-scripts}節でプログラムと出力ファイルを、
+第\ref{sec:app-C-results}節で全条件の結果を述べる。
+実験 A と共通の部分は付録~\ref{app:reproducibility} に譲り、ここでは実験 C で変わる点を述べる。
+
+% =====================================================================
+\section{理論的背景：本文の命題と定理の証明}
+\label{sec:app-C-theory}
+% =====================================================================
+本節では、第\ref{sec:cyl-theory}節で述べた命題と定理の証明を、本文に現れる順に示す。
+
+\par\medskip\noindent\textbf{命題~\ref{prop:cyl-causal}（円柱時空の因果関係）}\par\nopagebreak
+\Proof{
+(i)$\Leftrightarrow$(ii)：被覆空間の標準的な性質として、
+$x$ から $y$ への曲線 $\gamma$ は、$\tilde x$ から出発して $\mathrm{pr}\circ\tilde\gamma=\gamma$ を満たす
+$\mathbb{M}^d$ の曲線 $\tilde\gamma$ にただ一通りに持ち上がり、
+その終点は $y$ の持ち上げ、すなわちある整数 $n$ に対する $\tilde y+nL\,e_1$ である。
+$\mathrm{pr}$ は局所的に等長で時間向きを保つので、
+$\gamma$ が未来向き時間的であることと $\tilde\gamma$ が未来向き時間的であることは同値である。
+よって (i) ならば (ii) である。
+逆に、$\tilde x$ から $\tilde y+nL\,e_1$ への未来向き時間的曲線を $\mathrm{pr}$ で写せば、
+$x$ から $y$ への未来向き時間的曲線が得られる。
+
+(ii)$\Leftrightarrow$(iii)：$\tilde y+nL\,e_1$ と $\tilde x$ の座標の差は
+$(\Delta t,\ \Delta x^1+nL,\ \Delta\mathbf{x}_\perp)$ であるから、
+\eqref{eq:mink-chrono} より (ii) は
+「$\Delta t>0$ であり、ある $n$ に対して $(\Delta t)^2>(\Delta x^1+nL)^2+|\Delta\mathbf{x}_\perp|^2$」
+と同値である。
+右辺を最小にする $n$ で成り立てばよく、その最小値は
+$\delta_L(\Delta x^1)^2+|\Delta\mathbf{x}_\perp|^2$ である。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:cyl-order}（時間的先行関係の順序性）}\par\nopagebreak
+\Proof{
+(1)：$x$ の同じ持ち上げをとれば $\Delta t=0$ であるから、命題~\ref{prop:cyl-causal} の (iii) の条件 $\Delta t>0$ を満たさない。
+(2)：$x\ll y$ なら $\Delta t=t_y-t_x>0$ である。
+$y$ から $x$ への時間差は $-\Delta t<0$ なので、(iii) の条件を満たさない。
+(3)：持ち上げ $\tilde x,\tilde y,\tilde z$ をとる。命題~\ref{prop:cyl-causal} の (ii) より、
+整数 $n,m$ が存在して、Minkowski 時空で $\tilde x\ll\tilde y+nL\,e_1$ および $\tilde y\ll\tilde z+mL\,e_1$ が成り立つ。
+平行移動は Minkowski 時空の $\ll$ を保つので、後者を $nL\,e_1$ だけ平行移動すると
+$\tilde y+nL\,e_1\ll\tilde z+(m+n)L\,e_1$ を得る。
+Minkowski 時空では $\ll$ は推移的であるから $\tilde x\ll\tilde z+(m+n)L\,e_1$ であり、
+(ii) より円柱時空で $x\ll z$ である。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:cyl-diamond-coord}（因果ダイヤモンドの座標表示と体積）}\par\nopagebreak
+\Proof{
+$x$ の $F_L$ の中の持ち上げを $(t,x^1,\mathbf{x}_\perp)$ とする。
+$|x^1|\le L/2$ のとき $\delta_L(x^1)=|x^1|$ であるから、命題~\ref{prop:cyl-causal} より
+$p\ll x$ は $\sqrt{(x^1)^2+|\mathbf{x}_\perp|^2}<t+T/2$ と、
+$x\ll q$ は $\sqrt{(x^1)^2+|\mathbf{x}_\perp|^2}<T/2-t$ と同値である。
+二つを合わせると \eqref{eq:cyl-diamond} を得る。
+
+$\mathrm{pr}$ は局所的に等長で $F_L$ 上で単射であるから、体積は $D_L$ の体積に等しい。
+$D_L$ を時刻 $t$ で切った断面は、$\rho:=T/2-|t|$ として、
+半径 $\rho$ の $(d-1)$ 次元球を $|x^1|<L/2$ で切り取った領域である。
+$x^1=s$ での切り口は半径 $\sqrt{\rho^2-s^2}$ の $(d-2)$ 次元球であるから、
+断面の体積は $S_d(\rho,L)$ であり、$t$ について積分すると \eqref{eq:cyl-volume} を得る。
+$T\le L$ のときは常に $m=\rho$ であり、切り取りは起こらない。
+$d=2$ では $S_2=2m$ であるから、$T\ge L$ のとき
+$V_2=2\bigl[\int_0^{L/2}2\rho\,d\rho+\int_{L/2}^{T/2}L\,d\rho\bigr]=TL-L^2/2$ である。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:cyl-scaling}（スケール不変性）}\par\nopagebreak
+\Proof{
+写像 $\tilde x\mapsto c\,\tilde x$ は、周長 $L$ の同値関係を周長 $cL$ の同値関係に移すので、
+$\mathcal{M}^d_L$ から $\mathcal{M}^d_{cL}$ への全単射を定める。
+この写像は座標の差をすべて $c$ 倍するので、命題~\ref{prop:cyl-causal} の (iii) を保ち、
+因果ダイヤモンドを因果ダイヤモンドに移す。
+体積は一律に $c^d$ 倍されるので、一様分布は一様分布に移る。
+}
+
+\par\medskip\noindent\textbf{定理~\ref{thm:cyl-small}（$\lambda\le1$ での Minkowski 時空との一致）}\par\nopagebreak
+\Proof{
+(1)：$A_d[\tilde p,\tilde q]$ の点は $|x^1|<T/2\le L/2$ を満たすので、
+$A_d[\tilde p,\tilde q]\subset F_L$ である。
+よって命題~\ref{prop:cyl-diamond-coord} の $D_L$ は $A_d[\tilde p,\tilde q]$ に等しい。
+$\mathrm{pr}$ は $F_L$ 上で単射であり、局所的に等長であるから、全単射で体積を保つ。
+
+(2)：$\tilde x\ll\tilde y$ ならば、命題~\ref{prop:cyl-causal} の (ii) で $n=0$ とすればよい。
+逆を示す。まず、$A_d[\tilde p,\tilde q]$ の点は $|t|+|x^1|<T/2$ を満たすので、
+$u:=t+x^1$、$v:=t-x^1$ はともに絶対値が $T/2$ より小さい。
+よって二点について $|\Delta u|<T$、$|\Delta v|<T$ であり、
+\begin{equation}
+  |\Delta t|+|\Delta x^1|=\max\bigl(|\Delta u|,|\Delta v|\bigr)<T
+  \label{eq:diamond-diff}
+\end{equation}
+が成り立つ。
+さて $\mathrm{pr}(\tilde x)\ll\mathrm{pr}(\tilde y)$ とすると、$\Delta t>0$ であり、
+ある整数 $n$ に対して $(\Delta t)^2>(\Delta x^1+nL)^2+|\Delta\mathbf{x}_\perp|^2$ である。
+$n\neq0$ と仮定すると、\eqref{eq:diamond-diff} と $T\le L$ より
+\[
+  |\Delta x^1+nL|\ \ge\ L-|\Delta x^1|\ >\ L-(T-|\Delta t|)\ \ge\ |\Delta t|
+\]
+となり矛盾する。よって $n=0$ であり、\eqref{eq:mink-chrono} より $\tilde x\ll\tilde y$ である。
+}
+
+\par\medskip\noindent\textbf{系~\ref{cor:cyl-small}（$\lambda\le1$ では因果集合の分布が等しい）}\par\nopagebreak
+\Proof{
+定理~\ref{thm:cyl-small} の (1) より、$\mathrm{pr}$ は一方の一様分布を他方の一様分布に移す。
+(2) より、$\mathrm{pr}$ は関係 $\ll$ を保つ。
+最後の主張は命題~\ref{prop:fixedN-expectation} による。
+}
+
+\par\medskip\noindent\textbf{定理~\ref{thm:cyl-limit}（$\lambda\to\infty$ の極限）}\par\nopagebreak
+\Proof{
+$T$ を固定して $L\to0$ とする。
+$D_L$ の点を $(t,s,\mathbf{w})$（$s=x^1$、$\mathbf{w}=\mathbf{x}_\perp$）と書く。
+$x^1$ 座標を忘れた点 $(t,\mathbf{w})$ は
+$B:=\{(t,\mathbf{w}) : |\mathbf{w}|<T/2-|t|\}$ に入る。
+$B$ は $d-1$ 次元 Minkowski 時空の因果ダイヤモンドである
+（$d=2$ のときは区間 $-T/2<t<T/2$）。$B$ の体積を $V_B$ と書く。
+
+\textbf{$(t,\mathbf{w})$ の分布.}\quad
+$(t,\mathbf{w})\in B$ に対し、$D_L$ に入る $s$ の範囲の長さは、$\rho:=T/2-|t|$ として
+$h_L:=\min\bigl(L,\,2\sqrt{\rho^2-|\mathbf{w}|^2}\bigr)$ である。
+よって、$D_L$ 上の一様分布に従う点 $X$ に対し、$Y:=(t,\mathbf{w})$ の確率密度は
+$g_L=h_L/V_d(T,L)$、$V_d(T,L)=\int_Bh_L$ である。
+$0\le h_L/L\le1$ であり、$B$ の各点で $h_L/L\to1$ であるから、
+優収束定理により $V_d(T,L)/L\to V_B$ である。
+したがって各点で $g_L\to1/V_B$ であり、十分小さい $L$ では $g_L\le2/V_B$ である。
+
+\textbf{因果関係のはさみうち.}\quad
+$B$ の二点 $y,y'$ に対し、
+$y\lhd_0y'$ を「$\Delta t>0$ かつ $(\Delta t)^2>|\Delta\mathbf{w}|^2$」、
+$y\lhd_Ly'$ を「$\Delta t>0$ かつ $(\Delta t)^2>L^2/4+|\Delta\mathbf{w}|^2$」と定める。
+$\lhd_0$ は $d-1$ 次元 Minkowski 時空の時間的先行関係である。
+命題~\ref{prop:cyl-causal} の (iii) と $0\le\delta_L\le L/2$ より、
+$D_L$ の二点 $X,X'$ とその像 $Y,Y'$ について
+\[
+  Y\lhd_LY'\ \Longrightarrow\ X\ll X'\ \Longrightarrow\ Y\lhd_0Y'
+\]
+が成り立つ。$Y_1,\dots,Y_k$ は独立で密度 $g_L$ に従うので、
+$dG_L:=\prod_{i=1}^{k}g_L(y_i)\,dy_i$ と略記すると
+\[
+  \int_{B^k}\mathbf{1}\bigl[y_1\lhd_L\dots\lhd_Ly_k\bigr]\,dG_L
+  \ \le\ \pi_k(d,\lambda)\ \le\
+  \int_{B^k}\mathbf{1}\bigl[y_1\lhd_0\dots\lhd_0y_k\bigr]\,dG_L
+\]
+である（$\mathbf{1}[\,\cdot\,]$ は条件が成り立つとき 1、そうでないとき 0）。
+
+\textbf{極限.}\quad
+両辺の被積分関数（密度の積を含む）は、十分小さい $L$ で定数 $(2/V_B)^k$ 以下である。
+また、$(\Delta t)^2>|\Delta\mathbf{w}|^2$ ならば十分小さい $L$ で
+$(\Delta t)^2>L^2/4+|\Delta\mathbf{w}|^2$ となるので、
+両辺の被積分関数は各点で $V_B^{-k}\,\mathbf{1}[y_1\lhd_0\dots\lhd_0y_k]$ に収束する。
+優収束定理により、両辺はともに、$B$ に一様独立に取った $k$ 点がこの順に chain をなす確率に収束する。
+これは $d\ge3$ のとき $\chi_k(d-1)$ に等しく（第\ref{sec:dim-kchain}節）、
+$d=2$ のときは区間上の独立な $k$ 点が $t_1<\dots<t_k$ の順に並ぶ確率 $1/k!$ である。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:cyl-expectation}（円柱時空における $\hat p_E$ の期待値）}\par\nopagebreak
+\Proof{
+命題~\ref{prop:fixedN-expectation} の証明と同じである。
+$k$-chain は、$X_{i_1}\ll\dots\ll X_{i_k}$ を満たす互いに異なる添字の順序付きの組と一対一に対応し、
+そのような組は $(N)_k$ 個ある。
+点は独立で同じ分布に従うので、各組が chain をなす確率はすべて $\pi_k(d,\lambda)$ に等しい。
+期待値の線形性から主張を得る。
+}
+
+\par\medskip\noindent\textbf{系~\ref{cor:deff-limits}（実効次元の両極限）}\par\nopagebreak
+\Proof{
+(1)：系~\ref{cor:cyl-small} より $p_E(\lambda)=f_E(d)$ である。
+(2)：定理~\ref{thm:cyl-limit} より $p_E(\lambda)\to f_E(d-1)$ である
+（MM については $2\chi_2(d-1)=f_{\rm MM}(d-1)$ による）。
+命題~\ref{prop:fE-monotone} より $f_E^{-1}$ は連続であるから、$d^{(E)}_{\rm eff}(\lambda)\to d-1$ である。
+}
+
+
+% =====================================================================
+\section{実験の設定}
+\label{sec:app-C-setup}
+% =====================================================================
+
+対象は、円柱時空 $\mathbb{R}^{1,d-2}\times S^1$（$d=2,3,4$）の因果ダイヤモンド $D_L$ である。
+$T=1$ に固定し、円周の長さを $L=1/\lambda$ とする。
+$\lambda=0$ は $L=\infty$、すなわち Minkowski 時空の場合を表す。
+点数 $N$ を固定して一様独立に点を生成し、MM、k3、k4 の三つの推定量を用いる。
+基準は実効次元 $d^{(E)}_{\rm eff}(\lambda)$（式~\eqref{eq:C-reference}）であり、
+統計量の定義は第\ref{subsec:C-statistics}節のとおりである。
+実験の条件を表~\ref{tab:app-C-conditions} に、調べた $\lambda$ の値を表~\ref{tab:app-C-lambda} にまとめる。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 C の条件。$M$ は独立な試行の回数、tag は乱数の種の作り方の整数である。}
+  \label{tab:app-C-conditions}
+  \small
+  \begin{tabular}{lp{0.22\linewidth}p{0.33\linewidth}cc}
+    \hline
+    実験 & 内容 & 点数と条件 & $M$ & tag \\
+    \hline
+    C0 & 実装の検証 & 第\ref{sec:app-C0}節 & --- & --- \\
+    C1 & 実効次元の基準曲線 & $N=300$、表~\ref{tab:app-C-lambda} の全 $\lambda$ & $3000$ & $100$ \\
+    C2 & $\lambda$ の走査 & $N=1000$（$d=2,3$）、$N=1500$（$d=4$）、表~\ref{tab:app-C-lambda} の全 $\lambda$ & $500$ & $200$ \\
+    C3 & $N$ 依存性 & $N=100,200,400,800,1600$。$\lambda=0.5,2,8$（$d=2$）、$0.5,2,6$（$d=3$）、$0.5,2,4$（$d=4$） & $500$ & $300$ \\
+    C4 & 推定量の比較 & C1 と C2 の再集計（新たな試行なし） & --- & --- \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 C1、C2 で調べた $\lambda$。}
+  \label{tab:app-C-lambda}
+  \begin{tabular}{cl}
+    \hline
+    $d$ & $\lambda$ \\
+    \hline
+    2 & $0,\,0.5,\,1,\,1.5,\,2,\,3,\,4,\,6,\,8,\,12,\,16$ \\
+    3 & $0,\,0.5,\,1,\,1.5,\,2,\,3,\,4,\,6,\,8,\,12$ \\
+    4 & $0,\,0.5,\,1,\,1.5,\,2,\,3,\,4,\,6,\,8$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{乱数の種と計算環境}
+\label{sec:app-C-seed}
+% =====================================================================
+
+実験 C1、C2、C3 では、条件 $(d,N,\lambda)$ ごとに
+\[
+  \mathtt{SeedSequence}\bigl([\,2026,\ \mathrm{tag},\ d,\ N,\ \mathrm{round}(1000\lambda)\,]\bigr).\mathtt{spawn}(M)
+\]
+で $M$ 個の子の種を作り、$i$ 番目の試行に $i$ 番目の種を渡す。
+tag は C1、C2、C3 でそれぞれ $100$、$200$、$300$ であり、三つの実験は別々の疑似乱数列を用いる。
+調べた $\lambda$ はいずれも $0.001$ の整数倍で互いに異なるので、同じ実験の中で種が重なることはない。
+実験 C0 は、\texttt{numpy.random.default\_rng}$(0)$ の一つの乱数列を順に使う。
+
+計算環境は実験 A と同じである（第\ref{sec:app-seed}節）。
+本番設定（\texttt{main.py} の \texttt{QUICK = False}）の結果だけを用いる。
+
+% =====================================================================
+\section{数値計算の詳細}
+\label{sec:app-C-numerics}
+% =====================================================================
+
+\subsection{円柱時空の点の生成と因果行列}
+\label{subsec:app-C-points}
+
+実験 C の点の生成は、手続き~\ref{proc:sprinkling} の候補点の領域を、次の直方体に置き換えたものである。
+\[
+  |t|\le\tfrac12,\qquad |x^1|\le\min\bigl(\tfrac12,\tfrac L2\bigr),\qquad |x^i|\le\tfrac12\ (i\ge2).
+\]
+採用の条件は同じ $|\mathbf{x}|\le\tfrac12-|t|$（$\mathbf{x}=(x^1,\dots,x^{d-1})$）であり、
+$|x^1|\le L/2$ の範囲では座標の値が周期 $L$ の最短距離 $\delta_L$ に等しいので、
+この条件は $D_L$ の定義~\eqref{eq:cyl-diamond} と一致する。
+$D_L$ は直方体に含まれるので、手続き~\ref{proc:sprinkling} の説明と同じ理由で、採用された点は $D_L$ 上で一様かつ独立である。
+候補点の採用確率は $V_d(1,L)$ を直方体の体積 $\min(1,L)$ で割った値であり、
+たとえば $d=2$、$\lambda\ge1$ では $1-L/2=1-1/(2\lambda)$ である。
+$\lambda=0$（$L=\infty$）では、直方体は Minkowski 時空の場合と同じ $[-\tfrac12,\tfrac12]^d$ である。
+
+因果行列は、時間差 $\Delta t=t_j-t_i$ と空間座標の差から、
+\[
+  M_{ij}=1\quad\Longleftrightarrow\quad \Delta t>0\ \text{かつ}\ (\Delta t)^2>\bigl(\Delta x^1-L\,\mathrm{round}(\Delta x^1/L)\bigr)^2+|\Delta\mathbf{x}_\perp|^2
+\]
+によって作る（$\lambda=0$ では $x^1$ の補正を行わない）。
+\texttt{round} は最近接整数への丸めである。
+丸めが半整数にちょうど当たる場合は、$\delta_L$ の値は丸めの向きによらないので、判定は変わらない。
+chain の数え上げは実験 A と同じく命題~\ref{prop:Ck-matrix} による。
+
+\subsection{ダイヤモンドの体積}
+
+体積 $V_d(T,L)$ は、式~\eqref{eq:cyl-volume} を $T=1$ として、
+\texttt{scipy.integrate.quad} の入れ子（内側が $s$ の積分、外側が $\rho$ の積分）で計算する。
+外側の積分では、被積分関数が折れる $\rho=L/2$（$L<1$ のとき）を分点として与える。
+許容誤差は既定値である。
+$d=2$ の結果は、命題~\ref{prop:cyl-diamond-coord} の閉じた式 $V_2=TL-L^2/2$ と比べて確認した（第\ref{sec:app-C0}節）。
+
+\subsection{実効次元の基準の計算}
+
+実験 C1 では、各 $(d,\lambda)$ で $N=300$ の試行を $M=3000$ 回行い、各試行の
+$\hat p_{\rm MM}$（ordering fraction）、$\hat p_3=C_3/(N)_3$、$\hat p_4=C_4/(N)_4$ を記録する。
+推定の失敗は $\hat d_E$ への変換で起こるものであり、$\hat p_E$ は常に得られるので、
+$\bar p_E$ はすべての試行の標本平均である。
+標準誤差は標本標準偏差（\texttt{ddof=1}）を $\sqrt{M}$ で割ったものである。
+$d^{(E)}_{\rm eff}\approx f_E^{-1}(\bar p_E)$ と、誤差の目安に用いる $f_E^{-1}(\bar p_E\pm\mathrm{SE})$ は、
+いずれも区間 $[1,20]$ の \texttt{brentq} で求める。
+実験 C4 の遷移の位置は、$\lambda>0$ の格子点を小さい方から見て、
+$d^{(E)}_{\rm eff}-(d-\delta)$ が両端で異符号（または $0$）になる最初の隣り合う二点を探し、
+その間を $\log\lambda$ について線形に補間して求める。
+
+実験 C2、C3 では、バイアスと RMSE の基準に、実験 C1 の結果ファイルの $d^{(E)}_{\rm eff}$ を $(d,\lambda)$ と推定量ごとに読んで用いる。
+$\log\mathrm{SD}$ の $\log N$ に対する傾き（表~\ref{tab:C-slope}）の計算は、実験 A と同じである。
+
+% =====================================================================
+\section{実験 C0 の詳細}
+\label{sec:app-C0}
+% =====================================================================
+
+実験 C0 では、\texttt{default\_rng}$(0)$ の一つの乱数列から、(a)、(b)、(c) の順に乱数を取り出す。
+(a)、(b) では、各条件の点集合の種を \texttt{integers} で取り出し、その種で点を生成する。
+(c) では、モンテカルロ積分用の点を同じ乱数列から取り出す。
+結果は \texttt{c0\_*.csv} に保存する。
+
+\subsection{(a) 因果関係の判定}
+
+$d=2,3$、$\lambda=0.5,\,1.5,\,3,\,8$ の因果ダイヤモンドに 40 点を生成し、
+式~\eqref{eq:cyl-causal} による因果行列を、
+命題~\ref{prop:cyl-causal} の (ii) に従って、$\tilde x\ll\tilde y+nL\,e_1$ となる整数 $n$ が存在するかを
+$|n|\le\lceil1/L\rceil+2$ の範囲で総当たりに調べた因果行列と比べた。
+点は基本領域に取ってあり $|\Delta x^1|\le L$、$\Delta t<1$ なので、
+$\tilde x\ll\tilde y+nL\,e_1$ が成り立つには $|n|\le1+1/L$ が必要であり、この範囲で十分である。
+表~\ref{tab:app-C0a} のとおり、すべての条件で不一致は $0$ であった。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 C0 (a)：因果関係の判定の照合（40 点）。}
+  \label{tab:app-C0a}
+  \begin{tabular}{cc|rr}
+    \hline
+    $d$ & $\lambda$ & related な組の数 & 不一致 \\
+    \hline
+    2 & 0.5 & 356 & 0 \\
+    2 & 1.5 & 442 & 0 \\
+    2 & 3 & 617 & 0 \\
+    2 & 8 & 734 & 0 \\
+    3 & 0.5 & 137 & 0 \\
+    3 & 1.5 & 187 & 0 \\
+    3 & 3 & 318 & 0 \\
+    3 & 8 & 427 & 0 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{(b) \texorpdfstring{$\lambda\le1$}{lambda<=1} での一致}
+
+$d=2,3,4$ のそれぞれで、$\lambda=0.25,\,0.5,\,0.9,\,1,\,1.5,\,2$ の因果ダイヤモンドに 300 点を生成し、
+同じ点集合について、円柱時空の判定による因果行列 $M^{\rm cyl}$ と
+Minkowski 時空の判定による因果行列 $M^{\rm Mink}$ を比べた。
+$M^{\rm cyl}_{ij}=1$ かつ $M^{\rm Mink}_{ij}=0$ の組の数を「円柱でのみ」、
+$M^{\rm cyl}_{ij}=0$ かつ $M^{\rm Mink}_{ij}=1$ の組の数を「Minkowski でのみ」とする。
+$\lambda\le1$ では、すべての $d$ で両方とも $0$ であった。
+$\lambda=1.5,\,2$ の結果を表~\ref{tab:app-C0b} に示す。
+$V_d(1,L)/V_d(1,\infty)$ は、ダイヤモンドの体積の Minkowski 時空の値に対する比である。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 C0 (b)：$\lambda>1$ での二つの因果行列の差（300 点）。}
+  \label{tab:app-C0b}
+  \begin{tabular}{cc|rrr}
+    \hline
+    $d$ & $\lambda$ & $V_d(1,L)/V_d(1,\infty)$ & 円柱でのみ & Minkowski でのみ \\
+    \hline
+    2 & 1.5 & 0.8889 & 2094 & 0 \\
+    2 & 2 & 0.7500 & 2977 & 0 \\
+    3 & 1.5 & 0.9157 & 951 & 0 \\
+    3 & 2 & 0.7799 & 1327 & 0 \\
+    4 & 1.5 & 0.9383 & 183 & 0 \\
+    4 & 2 & 0.8125 & 415 & 0 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{(c) 因果ダイヤモンドの所属と体積}
+
+$d=2,3,4$、$\lambda=0.5,\,1,\,2,\,4$ の各条件で、基本領域の直方体
+$|t|\le\tfrac12$、$|x^1|\le\tfrac L2$、$|x^i|\le\tfrac12$（$i\ge2$）から一様に $4\times10^5$ 点を取る。
+ここでの点は、因果ダイヤモンドへの sprinkling ではない。
+\begin{itemize}
+  \item \textbf{所属の判定.}\quad
+        最初の 600 点について、式~\eqref{eq:cyl-diamond} による所属の判定
+        （$x^1$ を $x^1-L\,\mathrm{round}(x^1/L)$ に置き換えて $|\mathbf{x}|<\tfrac12-|t|$ を調べる）を、
+        定義どおりに、$p\ll x$ と $x\ll q$ のそれぞれについて命題~\ref{prop:cyl-causal} の (ii) の整数 $n$ を
+        $|n|\le\lceil1/L\rceil+2$ の範囲で総当たりに調べた判定と比べた。
+        12 通りの条件すべてで不一致は $0$ であった。
+  \item \textbf{体積.}\quad
+        $4\times10^5$ 点のうち式~\eqref{eq:cyl-diamond} を満たす割合 $\hat\phi$ に直方体の体積を掛けて
+        $V_{\rm MC}$ とし、標準誤差を直方体の体積 $\times\sqrt{\hat\phi(1-\hat\phi)/(4\times10^5)}$ とした。
+        数値積分の値 $V_{\rm int}$ との差を標準誤差で割った値 $z$ を、表~\ref{tab:app-C0c} に示す。
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 C0 (c)：体積の数値積分 $V_{\rm int}$ とモンテカルロ積分 $V_{\rm MC}$ の比較。
+  $d=2$ の $V_{\rm int}$ は、閉じた式 $V_2=TL-L^2/2$（$\lambda\ge1$）、$V_2=1/2$（$\lambda\le1$）と一致する。}
+  \label{tab:app-C0c}
+  \begin{tabular}{cc|cccc}
+    \hline
+    $d$ & $\lambda$ & $V_{\rm int}$ & $V_{\rm MC}$ & 標準誤差 & $z$ \\
+    \hline
+    2 & 0.5 & 0.500000 & 0.499635 & 0.001369 & $-0.27$ \\
+    2 & 1 & 0.500000 & 0.499443 & 0.000791 & $-0.71$ \\
+    2 & 2 & 0.375000 & 0.375993 & 0.000341 & $2.91$ \\
+    2 & 4 & 0.218750 & 0.218968 & 0.000130 & $1.67$ \\
+    \hline
+    3 & 0.5 & 0.261799 & 0.261475 & 0.001066 & $-0.30$ \\
+    3 & 1 & 0.261799 & 0.261923 & 0.000695 & $0.18$ \\
+    3 & 2 & 0.204167 & 0.204474 & 0.000389 & $0.79$ \\
+    3 & 4 & 0.117427 & 0.117169 & 0.000197 & $-1.31$ \\
+    \hline
+    4 & 0.5 & 0.130900 & 0.129775 & 0.000779 & $-1.44$ \\
+    4 & 1 & 0.130900 & 0.130370 & 0.000532 & $-0.99$ \\
+    4 & 2 & 0.106356 & 0.106330 & 0.000323 & $-0.08$ \\
+    4 & 4 & 0.061871 & 0.061933 & 0.000171 & $0.37$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+$d=2$、$\lambda=2$ の $z=2.91$ が最大である。
+この条件の厳密な体積は $V_2=1/\lambda-1/(2\lambda^2)=0.375$ であり、数値積分の値と一致している。
+したがって差は $V_{\rm MC}$ の側の統計的なゆらぎと考えられる。
+これを確かめるために、実験 C0 とは別の補助計算（\texttt{ExperimentC} の \texttt{volume\_repeat}）として、
+同じ条件（$d=2$、$\lambda=2$、$4\times10^5$ 点）を乱数の種を変えて 300 回繰り返し、各回の $z$ を求めた
+（乱数は $\mathtt{default\_rng}(5000+s)$、$s=1,\dots,300$）。
+$z$ の標準偏差は $0.92$、$|z|$ の最大は $2.88$、$|z|\ge2$ は 10 回であった。
+$|z|\ge2.9$ は 1 回も起こらなかったが、$2.9$ 付近の値は 300 回で起こり得る範囲にある。
+
+% =====================================================================
+\section{解釈に用いた計算の方法}
+\label{sec:app-interp}
+% =====================================================================
+
+第\ref{sec:C-interp}節の二つの見積もりに用いた計算の方法を述べる。
+これらは実験 C の試行とは別に、本文の式を数値的に評価したものであり、
+計算は \texttt{ExperimentC} の \texttt{interpretation\_check} にまとめた。
+
+\subsection{バイアスの見積もり}
+
+式~\eqref{eq:C-bias-approx} の右辺 $-\tfrac12\,(f_E''/f_E')\,\mathrm{SD}^2$ を、
+実験 C2 の 90 条件のそれぞれについて計算した。
+$d_{\rm eff}$ には C2 の結果ファイルの基準の値、SD には同じファイルの SD を用いる。
+$f_E'$ と $f_E''$ は、$f_{\rm MM}$、$f_{\rm k3}$、$f_{\rm k4}$ の式（第\ref{sec:dim-estimators}節）を、
+刻み $10^{-3}$ の中心差分で微分して求めた。
+見積もりと観測されたバイアスの差を、C2 の結果ファイルの標準誤差（SE）で割った値の絶対値は、
+90 条件のうち 80 条件で $2$ 以下、最大で $2.90$ であった。
+
+\subsection{\texorpdfstring{$c_1$ と $c_2$}{c1 と c2} の評価}
+
+MM の $P=p_{\rm MM}(\lambda)$、$q(x)$、$c_1=\mathrm{Var}[q(X)]$、$c_2=P(1-P)$ は命題~\ref{prop:var-r} の量である。
+$D_L$ 上の一様な $N_A=2000$ 点 $a_1,\dots,a_{N_A}$ と、それとは独立な $N_B=40000$ 点の参照点集合を生成し、
+$\hat q(a_i)$ を、$a_i$ と related な参照点の割合とする。
+二点が related であることは、$\Delta t\neq0$ かつ $(\Delta t)^2>\delta_L(\Delta x^1)^2+|\Delta\mathbf{x}_\perp|^2$ と同値であり、
+時間の向きによらない。
+$P$ の推定値は $\hat q(a_i)$ の平均 $\hat P$ とし、$c_2=\hat P(1-\hat P)$ とする。
+$\hat q(a_i)$ は有限個の参照点から求めた値であり、
+その標本分散は $c_1$ に二項分布のゆらぎ $E[\hat q(1-\hat q)]/N_B$ が加わった値である。
+そこで $c_1$ の推定値は、$\hat q(a_i)$ の標本分散（$n-1$ で割る）から $\overline{\hat q(1-\hat q)}/N_B$ を引いたものとした。
+これを乱数の種を変えて独立に 5 回行い、$c_1/c_2$ と $N^\ast=c_2/(2c_1)$ の平均と標準偏差を表~\ref{tab:C-c1c2} に示した。
+点の生成の種は、$s=0,\dots,4$ に対して、$a_i$ が $10s+1$、参照点が $10s+2$ である。
+
+$d=2$、$\lambda=8$ の傾きの計算では、$c_1/c_2=0.0010$ を式~\eqref{eq:A-var} に代入し、
+\[
+  \mathrm{SD}(r)\ \propto\ \sqrt{\frac{1+2(N-2)\,c_1/c_2}{N(N-1)}}
+\]
+の $N=100,200,400,800,1600$ の隣り合う値の比の $\log_2$ から傾きを求めた。
+$c_1/c_2$ を $0.0009$ から $0.0011$ の範囲で変えても、傾きの変化は $0.02$ 以内である。
+
+% =====================================================================
+\section{プログラムと出力}
+\label{sec:app-C-scripts}
+% =====================================================================
+
+実験 C の処理は \texttt{experiments/exp\_c\_cylinder.py} のクラス \texttt{ExperimentC} にまとめた。
+メソッドと出力ファイルを表~\ref{tab:app-C-scripts} に示す。
+実験 C の結果ファイルは、すべて \texttt{results/c\_cylinder/} に保存する。
+メソッドは表の順に実行する（C2、C3、C4 は C1 の結果ファイルを読む）。
+本付録の全条件の表は、これらのファイルから \texttt{classes/appendix\_tables.py} で作った。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 C のプログラムと出力。}
+  \label{tab:app-C-scripts}
+  \small
+  \begin{tabular}{lp{0.3\linewidth}p{0.34\linewidth}}
+    \hline
+    メソッド & 内容 & 出力 \\
+    \hline
+    \texttt{validate} & 実験 C0 & \texttt{c0\_*.csv}（3 ファイル） \\
+    \texttt{reference} & 実験 C1 & \texttt{c1\_reference\_deff.csv} \\
+    \texttt{lambda\_scan} & 実験 C2 & \texttt{c2\_lambda\_scan.csv} \\
+    \texttt{n\_dependence} & 実験 C3 & \texttt{c3\_n\_dependence.csv}、\texttt{c3\_sd\_slopes.csv} \\
+    \texttt{compare} & 実験 C4 & \texttt{c4\_transitions.csv}、\texttt{c4\_rmse\_by\_estimator.csv} \\
+    \texttt{interpretation\_check} & 第\ref{sec:app-interp}節の計算 & 画面出力のみ \\
+    \texttt{deff}（\texttt{classes/}） & 図~\ref{fig:C-deff} & \texttt{c4\_deff\_d*.png} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{実験の結果（全条件）}
+\label{sec:app-C-results}
+% =====================================================================
+
+本節では、実験 C1 から C4 の全条件の数値を示す。
+実験 C0 の結果は第\ref{sec:app-C0}節に示した。
+結果の読み方は第\ref{sec:C-results}節で、解釈は第\ref{sec:C-interp}節で述べた。
+
+\subsection{実験 C1}
+
+全 30 条件の体積、$\bar p_E$、実効次元を表~\ref{tab:app-C1} に示す。
+\input{chapter/tables/appC_c1}
+
+\subsection{実験 C2}
+
+全条件の数値を、推定量ごとに表~\ref{tab:app-C2-MM}、表~\ref{tab:app-C2-k3}、表~\ref{tab:app-C2-k4} に示す。
+\input{chapter/tables/appC_c2_MM}
+\input{chapter/tables/appC_c2_k3}
+\input{chapter/tables/appC_c2_k4}
+
+\subsection{実験 C3}
+
+全条件の数値を、推定量ごとに表~\ref{tab:app-C3-MM}、表~\ref{tab:app-C3-k3}、表~\ref{tab:app-C3-k4} に示す。
+SD の $N$ に対する傾きは表~\ref{tab:C-slope} に示した。
+\input{chapter/tables/appC_c3_MM}
+\input{chapter/tables/appC_c3_k3}
+\input{chapter/tables/appC_c3_k4}
+
+\subsection{実験 C4}
+
+$d_{\rm eff}$ が $d-\delta$ を横切る $\lambda$ は表~\ref{tab:C-trans} に示した。
+RMSE の推定量による比較を表~\ref{tab:app-C4-rmse} に示す。
+\input{chapter/tables/appC_rmse}

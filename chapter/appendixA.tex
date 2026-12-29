@@ -1,0 +1,347 @@
+% =====================================================================
+\chapter{実験A の詳しい設定と理論}
+\label{app:reproducibility}
+% =====================================================================
+
+本付録では、第\ref{ch:expA}章の数値実験 A（Minkowski 時空の因果ダイヤモンド）について、
+本文の命題の証明、実験の設定、乱数の種と計算環境、数値計算と実装の確認の詳細、および全条件の結果をまとめる。
+第\ref{sec:app-A-setup}節で実験の設定を、
+第\ref{sec:app-A-theory}節で本文の命題の証明を、
+第\ref{sec:app-seed}節で乱数の種の作り方と計算環境を、
+第\ref{sec:app-numerics}節で数値計算の詳細を、
+第\ref{sec:app-checks}節で実験 A0 の実装の確認の詳細を、
+第\ref{sec:app-A-scripts}節でプログラムと出力ファイルを、
+第\ref{sec:app-A-results}節で全条件の結果を述べる。
+点の生成と因果関係の判定は、数値実験 B（付録~\ref{app:expB}）と数値実験 C（付録~\ref{app:expC}）でも同じものを土台にする。
+
+% =====================================================================
+\section{理論的背景：本文の命題の証明}
+\label{sec:app-A-theory}
+% =====================================================================
+本節では、命題~\ref{prop:Ck-matrix}（第\ref{ch:expA}章）と、命題~\ref{prop:jensen-bias}、命題~\ref{prop:var-r}（第\ref{sec:dim-bias}節）の証明を示す。
+
+\par\medskip\noindent\textbf{命題~\ref{prop:Ck-matrix}（$k$-chain の数え上げ）}\par\nopagebreak
+\Proof{
+行列の積の定義から
+\[
+  \mathbf{1}^{\mathsf T}M^{\,k-1}\mathbf{1}
+  =\sum_{i_1,\dots,i_k}M_{i_1i_2}M_{i_2i_3}\cdots M_{i_{k-1}i_k}
+\]
+である。
+右辺の各項は 0 または 1 であり、1 になるのは $x_{i_1}\prec x_{i_2}\prec\dots\prec x_{i_k}$ のとき、かつそのときに限る。
+このとき $M_{ii}=0$ と推移性・非巡回性から $i_1,\dots,i_k$ は互いに異なり、$\{x_{i_1},\dots,x_{i_k}\}$ は $k$-chain である。
+逆に、$k$-chain の要素を順序に従って並べる方法はただ一通りであるから、一つの $k$-chain は右辺のちょうど一つの項に対応する。
+したがって右辺は $k$-chain の個数 $C_k$ に等しい。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:jensen-bias}（凸性によるバイアスの符号）}\par\nopagebreak
+\Proof{
+まず、逆関数 $g:=f^{-1}$ が下に凸であることを示す。
+$g$ は $[f(b),f(a)]$ 上の狭義単調減少関数である。
+$y_1,y_2\in[f(b),f(a)]$ と $\theta\in[0,1]$ をとり、$x_i:=g(y_i)$ とおく。
+$f$ が下に凸であるから
+\[
+  f\bigl(\theta x_1+(1-\theta)x_2\bigr)\ \le\ \theta f(x_1)+(1-\theta)f(x_2)=\theta y_1+(1-\theta)y_2
+\]
+である。
+両辺に単調減少な $g$ を施すと不等号の向きが変わり、
+\[
+  \theta g(y_1)+(1-\theta)g(y_2)=\theta x_1+(1-\theta)x_2\ \ge\ g\bigl(\theta y_1+(1-\theta)y_2\bigr)
+\]
+を得る。
+よって $g$ は下に凸である。
+下に凸な関数に対する Jensen の不等式より $E[g(\hat p)]\ge g(E[\hat p])=g(f(d))=d$ である。
+}
+
+\par\medskip\noindent\textbf{命題~\ref{prop:var-r}（ordering fraction の分散）}\par\nopagebreak
+\Proof{
+$i<j$ に対して、$x_i$ と $x_j$ が related のとき 1、そうでないとき 0 をとる確率変数を $I_{ij}$ とする。
+$E[I_{ij}]=P$、$\mathrm{Var}(I_{ij})=c_2$ である。
+$r=\binom N2^{-1}\sum_{i<j}I_{ij}$ であるから
+\[
+  \mathrm{Var}(r)=\binom N2^{-2}\sum_{i<j}\ \sum_{k<l}\mathrm{Cov}(I_{ij},I_{kl})
+\]
+である。
+一つの組 $\{i,j\}$ に対して、$\{k,l\}$ は次の三通りに分かれる。
+\begin{itemize}
+  \item $\{k,l\}=\{i,j\}$（1 個）：共分散は $\mathrm{Var}(I_{ij})=c_2$ である。
+  \item 点をちょうど一つ共有する（$2(N-2)$ 個）：たとえば $I_{ij}$ と $I_{ik}$ は、共有する点 $x_i$ を固定すると独立で、どちらも確率 $q(x_i)$ で 1 になる。
+        よって $E[I_{ij}I_{ik}]=E[q(X)^2]$ である。
+        $E[q(X)]=P$ なので、共分散は $E[q(X)^2]-P^2=c_1$ である。
+  \item 点を共有しない：異なる点だけで決まるので独立であり、共分散は 0 である。
+\end{itemize}
+したがって $\sum_{i<j}\sum_{k<l}\mathrm{Cov}=\binom N2\bigl[c_2+2(N-2)c_1\bigr]$ であり、$\binom N2^{-1}=2/\bigl(N(N-1)\bigr)$ から \eqref{eq:A-var} を得る。
+次に不等式を示す。
+$0\le q\le1$ より $q^2\le q$ なので、$c_1=E[q^2]-P^2\le E[q]-P^2=c_2$ である。
+また $c_2=P(1-P)\le\tfrac14$ である。
+よって
+\[
+  \mathrm{Var}(r)\ \le\ \frac{2\,c_2\,(2N-3)}{N(N-1)}\ \le\ \frac{2N-3}{2N(N-1)}\ <\ \frac1N
+\]
+を得る。
+最後の不等号は $2N-3<2(N-1)$ による。
+}
+
+
+% =====================================================================
+\section{実験の設定}
+\label{sec:app-A-setup}
+% =====================================================================
+
+対象は、$d$ 次元 Minkowski 時空の因果ダイヤモンド $A_d[p,q]$（$d=2,3,4$、$T=1$）である。
+点数 $N$ を固定して一様独立に点を生成し、因果関係を式~\eqref{eq:A-causal} で判定して、
+MM、k3、k4 の三つの推定量から次元の推定値を作る。
+推定に失敗した試行は除いて集計する。
+統計量の定義は定義~\ref{def:statistics} のとおりである。
+実験の条件を表~\ref{tab:app-A-conditions} にまとめる。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 A の条件。$M$ は独立な試行の回数、tag は乱数の種の作り方（式~\eqref{eq:app-seed}）の整数である。}
+  \label{tab:app-A-conditions}
+  \small
+  \begin{tabular}{lp{0.22\linewidth}p{0.27\linewidth}cc}
+    \hline
+    実験 & 内容 & $d$、$N$ & $M$ & tag \\
+    \hline
+    A0（平均の検証） & $\bar p_E$ と $f_E(d)$ の比較 & $d=2,3,4$、$N=300$ & $500$ & $0$ \\
+    A0（照合） & 数え上げ、$k=2$ と MM の一致、端点の挙動 & $d=2,3,4$、$N=300$ & $100$（$k=2$） & $900$（$k=2$） \\
+    A1 & $N$ 依存性 & $d=2,3,4$\newline $N=50,100,200,400,800,1600$ & $500$ & $10$ \\
+    A2 & 推定量の比較（A1 の再集計） & A1 と同じ & --- & --- \\
+    \hline
+  \end{tabular}
+\end{table}
+
+A0 の平均の検証の種は $[\,2026,\,0,\,d,\,N\,]$ から \texttt{SeedSequence} の \texttt{spawn}(500) で作り（第 5 成分を含まない）、
+数え上げの照合には、$d$ ごとに種 $1$ で生成した一つの点集合を用いる。
+
+% =====================================================================
+\section{乱数の種と計算環境}
+\label{sec:app-seed}
+% =====================================================================
+
+\subsection{乱数の種の与え方}
+
+計算機で用いる乱数は疑似乱数であり、「種」を与えると生成される数列がすべて決まる。
+したがって、同じ種を与えれば同じ数値を再現できる。
+一方、試行ごとに異なる種を与えることで、各試行を互いに独立な標本として扱う。
+乱数生成器には NumPy の \texttt{numpy.random.default\_rng}（PCG64）を用いる。
+
+条件 $(d,N)$ ごとに、$M$ 回の試行の種を
+\begin{equation}
+  \mathtt{SeedSequence}\bigl([\,2026,\ \mathrm{tag},\ d,\ N,\ 0\,]\bigr).\mathtt{spawn}(M)
+  \label{eq:app-seed}
+\end{equation}
+で作り、$i$ 番目の試行に $i$ 番目の種を渡す。
+\texttt{spawn} は、一つの種から、独立な疑似乱数列として扱えるように設計された子の種を作る NumPy の機能である。
+tag は実験ごとに異なる整数であり、表~\ref{tab:app-A-conditions} に示した。
+
+第 5 成分は、円柱時空の実験 C では $\mathrm{round}(1000\lambda)$ を入れる位置であり、
+Minkowski 時空の実験 A では $0$ である。
+\eqref{eq:app-seed} と異なる種の与え方をした照合（実験 A0 の一部）については、第\ref{sec:app-A-setup}節に示した。
+
+種は実験、$d$、$N$ ごとに異なるので、異なる条件の間では別々の疑似乱数列を用いている。
+これは、数学的な独立性を保証するものではない。
+
+\subsection{計算環境}
+
+動作確認した環境は、Python 3.14.2、NumPy 2.5.3、SciPy 1.18.1、pandas 3.1.0、Matplotlib 3.11.2 である。
+計算は倍精度の浮動小数点数で行う。
+再現には、同じコード・乱数の種・設定に加え、ライブラリや実行環境の一致も考慮する必要がある。
+ただし NumPy は、版が変わっても乱数生成器 \texttt{Generator} の出力が同一であることを保証していない。
+そのため、異なる版では数値が最後の桁まで一致するとは限らない。
+第\ref{ch:expA}章の数値はすべて本番設定で得たものであり、
+動作確認用の小規模な設定の結果は含まない。
+
+% =====================================================================
+\section{数値計算の詳細}
+\label{sec:app-numerics}
+% =====================================================================
+
+\subsection{点の生成}
+
+実験 A の点の生成は、次の棄却法による（第\ref{ch:expB}章の実験 B でも同じ）。
+
+\Procedure{点の生成：棄却法}{
+\label{proc:sprinkling}
+入力：次元 $d$、点数 $N$、乱数の種。
+出力：$A_d[p,q]$ 上の $N$ 個の点。
+\begin{enumerate}
+  \item 超立方体 $[-\tfrac12,\tfrac12]^d$ 上の一様分布から、候補点 $(t,\mathbf{x})$ を独立に生成する。
+  \item 候補点のうち、$|\mathbf{x}|\le\tfrac12-|t|$ を満たすものだけを採用する。
+  \item 採用した点が $N$ 個になるまで 1, 2 を繰り返し、生成した順に最初の $N$ 個を出力する。
+\end{enumerate}
+}
+
+\Explanation{
+超立方体上の一様分布を部分領域に制限したものは、その領域上の一様分布である。
+また候補点は互いに独立であり、ある候補点を採用するかどうかは、その点の座標だけで決まる。
+したがって、得られる $N$ 点は $A_d[p,q]$ 上で一様かつ独立に分布する。
+超立方体の体積は 1 なので、候補点が採用される確率は $A_d[p,q]$ の体積に等しく、
+$d=2,3,4$ でそれぞれ $1/2$、$\pi/12$、$\pi/24$ である。
+棄却法そのものは標準的な方法であり、ここでは上の理由によって、
+得られる点が一様独立であることだけを確かめている。
+}
+
+この手続きは、ベクトル化して実装した。
+候補点は $8(N-n_{\rm acc})+1024$ 個ずつまとめて生成する（$n_{\rm acc}$ は採用済みの点数）。
+採用した点を生成順に連結し、$N$ 個に達するまで繰り返して、最初の $N$ 個を使う。
+これは手続き~\ref{proc:sprinkling} と同じ分布を与える。
+本文の狭義不等号と本手続きの等号を含む条件は境界だけが異なり、連続分布ではその境界の確率は $0$ である。
+実験 A0 の平均の検証では、候補点を 1 点ずつ生成する実装も用いた。二つの実装の結果は一致した。
+円柱時空の実験 C での点の生成は付録~\ref{subsec:app-C-points} に、
+点数を Poisson 分布で選ぶ実験 B での点の生成は付録~\ref{subsec:appB-points} に示す。
+
+\subsection{推定量の計算と推定失敗}
+
+$f_E(d)$ は、ガンマ関数の対数（\texttt{scipy.special.gammaln}）を用いて計算する。
+$(N)_k=N(N-1)\cdots(N-k+1)$ は整数として厳密に計算し、
+$C_k$ は、$64$ ビット整数の因果行列と整数ベクトルの積で数える（命題~\ref{prop:Ck-matrix}）。
+$\hat p_E$ は、これらの比を倍精度で計算した値である。
+方程式 $f_E(d)=\hat p_E$ は、\texttt{scipy.optimize.brentq} により区間 $[1,20]$ で解く。
+許容誤差は既定値（$x$ 方向の絶対許容誤差 $2\times10^{-12}$、相対許容誤差 $8.9\times10^{-16}$）である。
+
+次の場合は、推定失敗として \texttt{nan} を返す。
+\begin{itemize}
+  \item $k$-chain 推定量で $C_k=0$ のとき。
+  \item 区間の両端で数値評価した $f_E(d)-\hat p_E$ が同符号で、求根できないとき。
+        数学的に解が区間外にある場合に加え、端点の丸め誤差による場合も含む。
+        MM では、$\hat p_{\rm MM}=0$ のときと、$\hat p_{\rm MM}=1$ ちょうどのときが該当する。
+        後者は観察~\ref{obs:A0-others} の 3 を参照（実験 B での扱いは付録~\ref{subsec:appB-estimate}）。
+  \item 求根が収束しないとき。
+\end{itemize}
+
+\subsection{統計量と傾き}
+
+統計量の定義は定義~\ref{def:statistics} のとおりである。
+実装では、SD は $n-1$ で割る不偏分散の平方根（\texttt{ddof=1}。鈴木・合田~\cite{SuzukiAida}、式 (1.7)、定理 1.8）、
+SE は $\mathrm{SD}/\sqrt{n}$、
+RMSE は成功した試行の推定誤差 $\hat d_E-d$ の二乗の平均の平方根である。
+成功した試行が 1 回以下のときは、平均・バイアス・SD・SE・信頼区間・RMSE をすべて \texttt{nan} とする。
+% TODO: 鈴木・合田の式 (1.7)・定理 1.8 を原典で確認する。
+
+$\log\mathrm{SD}$ の $\log N$ に対する傾き（表~\ref{tab:A-slope}）は、
+\texttt{numpy.polyfit} による 1 次式の最小二乗近似の係数である。
+重みは付けない。
+SD が \texttt{nan} または $0$ の点は除き、残りが 3 点未満のときは求めない。
+
+% =====================================================================
+\section{実装の確認の詳細}
+\label{sec:app-checks}
+% =====================================================================
+
+第\ref{sec:A0}節の実験 A0 では、$\hat p_E$ の平均の比較に加えて、実装について次の三点を確認した。
+これらは統計的な比較ではなく、計算結果そのものの照合である。
+
+\Observation{実装に関する確認}{
+\label{obs:A0-others}
+\begin{enumerate}
+  \item \textbf{数え上げの照合.}\quad
+        $d=2,3,4$ のそれぞれについて、$N=300$ の一つの点集合に対し、
+        命題~\ref{prop:Ck-matrix} による $C_2$、$C_3$、$C_4$ と、
+        これとは別に実装した数え上げ（二点の組を直接調べる方法、および行列とベクトルの積を繰り返す方法）の結果が、
+        整数として完全に一致した。
+  \item \textbf{$k=2$ と MM の一致.}\quad
+        $d=2,3,4$ の各 100 回の試行（$N=300$）で、
+        $k=2$ の $k$-chain 推定値と MM 推定値の差の絶対値は、最大でも $4\times10^{-15}$ であった。
+        これは倍精度の浮動小数点数の丸め誤差の大きさであり、
+        両者が同じ推定量であること（第\ref{sec:dim-estimators}節）と整合する。
+  \item \textbf{探索区間の端での挙動.}\quad
+        $\hat p_{\rm MM}=0$ および $C_k=0$ のとき、推定は失敗として扱われる。
+        また $\hat p_{\rm MM}=1$ ちょうどのとき、
+        数値計算上 $f_{\rm MM}(1)$ が $1$ よりわずかに（$10^{-16}$ 程度）小さく評価されるため、
+        解が区間 $[1,20]$ に見つからず、推定は失敗として扱われる。
+        $\hat p_{\rm MM}=0.9999$ では $\hat d_{\rm MM}=1.00016$ が得られる。
+\end{enumerate}
+}
+
+全順序の端点の扱いについて補足する。
+$N\ge k$ のとき、全順序では $C_2=\binom N2$、$C_k=\binom Nk$ であり、
+$\hat p_{\rm MM}=1$、$\hat p_k=1/k!$ に対応する数学的な推定次元は $1$ である。
+数値計算では、MM は観察~\ref{obs:A0-others} の 3 のとおり、この端点で推定が失敗として扱われる。
+$k$-chain 推定量では、端点で $f_k(1)$ と $\hat p_k$ の数値評価の大小が丸め誤差で決まるため、MM と同じ挙動になるとは限らない。
+本論文では、MM 以外の端点の挙動は扱わない。
+第\ref{ch:expA}章の実験では、MM の推定失敗は観測されていない（第\ref{sec:A-fail}節）。
+第\ref{ch:expB}章の計算では、全順序の端点を $\hat d_E=1$ として扱う（付録~\ref{subsec:appB-estimate}）。
+
+% =====================================================================
+\section{プログラムと出力}
+\label{sec:app-A-scripts}
+% =====================================================================
+
+実験 A の処理は \texttt{experiments/exp\_a\_minkowski.py} のクラス \texttt{ExperimentA} にまとめた。
+メソッドと出力ファイルを表~\ref{tab:app-A-scripts} に示す。
+実験 A の結果ファイルは、すべて \texttt{results/a\_minkowski/} に保存する。
+本付録の表は、これらのファイルから \texttt{classes/appendix\_tables.py} で作った（A0 の端点の挙動の表は、\texttt{check\_inversion\_edges} の画面出力による）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 A のプログラムと出力。}
+  \label{tab:app-A-scripts}
+  \small
+  \begin{tabular}{lp{0.17\linewidth}l}
+    \hline
+    メソッド & 内容 & 出力 \\
+    \hline
+    \texttt{sanity\_check} & 実験 A0 & \texttt{a0\_sanity\_check.csv} と画面出力 \\
+    \texttt{scaling} & 実験 A1、A2 & \texttt{a1\_minkowski\_scaling.csv} \\
+    & & \texttt{a1\_sd\_slopes.csv} \\
+    & & \texttt{a2\_rmse.csv} \\
+    & & \texttt{a2\_fail\_rate.csv} \\
+    \texttt{sd\_scaling} & SD の図（\texttt{classes/}） & \texttt{a1\_sd\_scaling.png} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{実験の結果（全条件）}
+\label{sec:app-A-results}
+% =====================================================================
+
+本節では、実験 A の全条件の数値を示す。
+結果の読み方と解釈は第\ref{sec:A-results}節と第\ref{sec:A-interp}節で述べた。
+
+\subsection{実験 A0}
+
+$\bar p_E$ と理論値 $f_E(d)$ の比較は表~\ref{tab:A0} に、照合の結果は観察~\ref{obs:A0-others} に示した。
+$k=2$ の $k$-chain 推定値と MM 推定値の差の絶対値の最大と、端点の挙動を、表~\ref{tab:app-A0-edge} に示す。
+
+\begin{table}[htbp]
+  \centering
+  \caption{実験 A0：$k=2$ と MM の差の最大（各 $d$ で 100 回）と、探索区間 $[1,20]$ の端点での挙動。
+  nan は推定失敗を表す。}
+  \label{tab:app-A0-edge}
+  \begin{tabular}{lr}
+    \hline
+    確認した量 & 値 \\
+    \hline
+    $\max|\hat d_{\rm MM}-\hat d_{k=2}|$、$d=2$ & $1.8\times10^{-15}$ \\
+    $\max|\hat d_{\rm MM}-\hat d_{k=2}|$、$d=3$ & $4.0\times10^{-15}$ \\
+    $\max|\hat d_{\rm MM}-\hat d_{k=2}|$、$d=4$ & $4.0\times10^{-15}$ \\
+    \hline
+    $f_{\rm MM}(1)-1$ & $-1.1\times10^{-16}$ \\
+    $f_{\rm MM}(20)$ & $5.0\times10^{-8}$ \\
+    MM：$\hat p_{\rm MM}=1$ & nan \\
+    MM：$\hat p_{\rm MM}=0.9999$ & $1.00016$ \\
+    MM：$\hat p_{\rm MM}=0$、$10^{-12}$ & nan \\
+    k3：$C_3=0$ & nan \\
+    k3：全順序（$N=100$） & nan \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{実験 A1}
+
+実験 A1 の全 54 条件の数値を、推定量ごとに表~\ref{tab:app-A1-MM}、表~\ref{tab:app-A1-k3}、表~\ref{tab:app-A1-k4} に示す。
+SD の $N$ に対する傾きを表~\ref{tab:app-A-slopes} に示す（図は図~\ref{fig:A-sd}）。
+
+\input{chapter/tables/appA_a1_MM}
+\input{chapter/tables/appA_a1_k3}
+\input{chapter/tables/appA_a1_k4}
+\input{chapter/tables/appA_slopes}
+
+\subsection{実験 A2}
+
+実験 A2 の RMSE と失敗率を表~\ref{tab:app-A2} に示す。
+
+\input{chapter/tables/appA_a2}

@@ -1,0 +1,276 @@
+% =====================================================================
+% 環境設定（パッケージ・見出し・定理の箱・式番号）。main.tex が読み込む。
+% =====================================================================
+
+% =====================================================================
+% packages
+% =====================================================================
+
+\usepackage[
+  a4paper,
+  top=25mm,
+  bottom=25mm,
+  left=20mm,
+  right=20mm
+]{geometry}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{physics}
+\usepackage{mathrsfs}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{cite}
+\usepackage[section]{placeins}
+\usepackage{comment}
+
+\tcbuselibrary{breakable,skins}
+
+% =====================================================================
+% chapter 見出し
+% =====================================================================
+
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries}
+  {第\thechapter 章}
+  {1em}
+  {}
+
+\titlespacing*{\chapter}{0pt}{-1.5cm}{20pt}
+
+
+% =====================================================================
+% 定義・命題・定理など
+% =====================================================================
+
+\newtcolorbox{defbox}[1][]{%
+  unbreakable,
+  enhanced,
+  colback=white,
+  colframe=black,
+  boxrule=0.5pt,
+  arc=1mm,
+  left=1.5mm,
+  right=1.5mm,
+  top=1mm,
+  bottom=1mm,
+  fonttitle=\bfseries,
+  title={#1}
+}
+
+% ---------- 共通カウンタ ----------
+
+\newcounter{stmtctr}[section]
+\renewcommand{\thestmtctr}{\thesection.\arabic{stmtctr}}
+
+% ---------- 定義 ----------
+
+\newcommand{\Definition}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{defbox}[定義 \thestmtctr\ (#1)]
+    #2
+  \end{defbox}
+}
+
+% ---------- 命題 ----------
+
+\newcommand{\Proposition}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{defbox}[命題 \thestmtctr\ (#1)]
+    #2
+  \end{defbox}
+}
+
+% ---------- 定理 ----------
+
+\newcommand{\Theorem}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{defbox}[定理 \thestmtctr\ (#1)]
+    #2
+  \end{defbox}
+}
+
+% ---------- 補題 ----------
+
+\newcommand{\Lemma}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{defbox}[補題 \thestmtctr\ (#1)]
+    #2
+  \end{defbox}
+}
+
+% ---------- 系 ----------
+
+\newcommand{\Corollary}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{defbox}[系 \thestmtctr\ (#1)]
+    #2
+  \end{defbox}
+}
+
+% =====================================================================
+% Remark
+% =====================================================================
+
+\newtcolorbox{RemarkBox}{
+  breakable,
+  enhanced,
+  colback=gray!5,
+  colframe=black,
+  boxrule=0.5pt,
+  arc=2mm,
+  left=1em,
+  right=1em,
+  top=0.8em,
+  bottom=0.8em
+}
+
+% =====================================================================
+% Proof / Explanation
+% =====================================================================
+
+\newtcolorbox{ProofBox}{
+  breakable,
+  enhanced,
+  colback=white,
+  colframe=black,
+  boxrule=0.5pt,
+  arc=2mm,
+  left=1em,
+  right=1em,
+  top=0.8em,
+  bottom=0.8em
+}
+
+\newcommand{\Proof}[1]{%
+  \begin{ProofBox}
+    \textbf{Proof.}
+    #1
+    \hfill $\square$
+  \end{ProofBox}
+}
+
+\newcommand{\Explanation}[1]{%
+  \begin{ProofBox}
+    \textbf{解説：}
+    #1
+  \end{ProofBox}
+}
+
+% =====================================================================
+% 数値実験用の箱（第5〜7章と付録）
+% =====================================================================
+
+% ---------- 手続き（アルゴリズム） ----------
+
+\newtcolorbox{procbox}[1][]{%
+  breakable,
+  enhanced,
+  colback=white,
+  colframe=black,
+  colbacktitle=gray!25,
+  coltitle=black,
+  boxrule=0.5pt,
+  arc=1mm,
+  left=1.5mm,
+  right=1.5mm,
+  top=1mm,
+  bottom=1mm,
+  fonttitle=\bfseries,
+  title={#1}
+}
+
+\newcommand{\Procedure}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{procbox}[手続き \thestmtctr\ (#1)]
+    #2
+  \end{procbox}
+}
+
+% ---------- 実験条件 ----------
+
+\newtcolorbox{expbox}[1][]{%
+  unbreakable,
+  enhanced,
+  sharp corners,
+  colback=white,
+  colframe=black,
+  colbacktitle=gray!10,
+  coltitle=black,
+  boxrule=0pt,
+  toprule=1pt,
+  bottomrule=1pt,
+  left=1.5mm,
+  right=1.5mm,
+  top=1mm,
+  bottom=1mm,
+  fonttitle=\bfseries,
+  title={#1}
+}
+
+\newcommand{\Experiment}[3]{%
+  \begin{expbox}[実験 #1 (#2)]
+    #3
+  \end{expbox}
+}
+
+% ---------- 観察 ----------
+
+\newtcolorbox{obsbox}[1][]{%
+  breakable,
+  enhanced,
+  frame hidden,
+  sharp corners,
+  colback=gray!5,
+  borderline west={2pt}{0pt}{black},
+  left=3mm,
+  right=1.5mm,
+  top=1mm,
+  bottom=1mm,
+  fonttitle=\bfseries,
+  coltitle=black,
+  colbacktitle=gray!5,
+  title={#1}
+}
+
+\newcommand{\Observation}[2]{%
+  \refstepcounter{stmtctr}%
+  \begin{obsbox}[観察 \thestmtctr\ (#1)]
+    #2
+  \end{obsbox}
+}
+
+
+% =====================================================================
+% custom commands
+% =====================================================================
+
+% ---------- ヌル無限遠 ----------
+\newcommand{\Iplus}{\mathscr{I}^+}
+\newcommand{\Iminus}{\mathscr{I}^-}
+
+% ---------- その他 ----------
+\newcommand{\Sch}{\mathrm{Sch}}
+
+% ---------- 因果構造 ----------
+\newcommand{\cprec}{\preccurlyeq}   % 反射的な因果的先行関係
+\newcommand{\chron}{\ll}            % 年代的先行関係
+
+% =====================================================================
+% 式番号：別行立ての数式をすべて番号つきにする
+%   番号を付けたくない行には \nonumber を書く
+% =====================================================================
+\makeatletter
+\renewcommand{\[}{\begin{equation}}
+\renewcommand{\]}{\end{equation}}
+\@for\@envname:={equation,align,gather,multline,flalign}\do{%
+  \expandafter\let\csname\@envname*\expandafter\endcsname\csname\@envname\endcsname
+  \expandafter\let\csname end\@envname*\expandafter\endcsname\csname end\@envname\endcsname
+}
+\makeatother
